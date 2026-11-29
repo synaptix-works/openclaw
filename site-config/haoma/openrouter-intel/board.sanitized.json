@@ -1,0 +1,442 @@
+{
+  "generatedAt": "2026-11-29T03:35:47-0800",
+  "accounts": {
+    "404": {
+      "keys": {
+        "batch": {
+          "alias": "OR_404_BATCH_API_KEY",
+          "limit_usd": 5,
+          "limit_reset": "daily",
+          "limit_remaining_usd": 4.99999695,
+          "usage_usd": 3.05e-06,
+          "usage_daily_usd": 3.05e-06,
+          "usage_weekly_usd": 3.05e-06,
+          "usage_monthly_usd": 3.05e-06,
+          "free_model_daily": {
+            "used": 1,
+            "limit": 1000,
+            "remaining": 999
+          },
+          "allowed_data_regions": [
+            "global"
+          ]
+        },
+        "free": {
+          "alias": "OR_404_FREE_API_KEY",
+          "limit_usd": 1,
+          "limit_reset": null,
+          "limit_remaining_usd": 1,
+          "usage_usd": 0,
+          "usage_daily_usd": 0,
+          "usage_weekly_usd": 0,
+          "usage_monthly_usd": 0,
+          "free_model_daily": {
+            "used": 1,
+            "limit": 1000,
+            "remaining": 999
+          },
+          "allowed_data_regions": [
+            "global"
+          ]
+        }
+      },
+      "credits": {
+        "total_usd": 40,
+        "used_usd": 15.527710655,
+        "remaining_usd": 24.4723
+      },
+      "batches": [
+        {
+          "id": "batch-1795951386-SOZibRqhiwWVeHUDtds7",
+          "model": "deepseek/deepseek-v4.1-flash-20261017",
+          "status": "completed",
+          "provider": "Sail Research",
+          "created_at": 1795951386,
+          "finalized_at": 1795951446,
+          "counts": {
+            "total": 1,
+            "completed": 1,
+            "failed": 0
+          },
+          "cost_usd": 3.05e-06,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795951241-aQg4a8mynevhEAtaj9zz",
+          "model": "deepseek/deepseek-v4.1-flash-20261017",
+          "status": "failed",
+          "provider": "Together",
+          "created_at": 1795951241,
+          "finalized_at": 1795951246,
+          "counts": {
+            "total": 1,
+            "completed": 0,
+            "failed": 0
+          },
+          "cost_usd": null,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795951199-eJMasVFLUMNoeVTqA853",
+          "model": "z-ai/glm-5.3-flash-20260826",
+          "status": "failed",
+          "provider": "Together",
+          "created_at": 1795951199,
+          "finalized_at": 1795951205,
+          "counts": {
+            "total": 1,
+            "completed": 0,
+            "failed": 0
+          },
+          "cost_usd": null,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795951188-cwq4L639lgp7uZaWHZ4q",
+          "model": "z-ai/glm-5.3-flash-20260826",
+          "status": "failed",
+          "provider": "Together",
+          "created_at": 1795951188,
+          "finalized_at": 1795951195,
+          "counts": {
+            "total": 1,
+            "completed": 0,
+            "failed": 0
+          },
+          "cost_usd": null,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795676598-Grwwp3UkWOp5yRxyAVjD",
+          "model": "deepseek/deepseek-v4.1-flash-20260910",
+          "status": "completed",
+          "provider": "Sail Research",
+          "created_at": 1795676598,
+          "finalized_at": 1795676966,
+          "counts": {
+            "total": 1,
+            "completed": 1,
+            "failed": 0
+          },
+          "cost_usd": 0.00010355,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795676584-eRCkmlJh1IctpdAZ2rxN",
+          "model": "z-ai/glm-5.3-flash-20260826",
+          "status": "failed",
+          "provider": "Together",
+          "created_at": 1795676584,
+          "finalized_at": 1795676591,
+          "counts": {
+            "total": 1,
+            "completed": 0,
+            "failed": 0
+          },
+          "cost_usd": null,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795676544-ncvqPxhXeRCTWfTiOsG8",
+          "model": "deepseek/deepseek-v4.1-flash-20261017",
+          "status": "failed",
+          "provider": "Together",
+          "created_at": 1795676544,
+          "finalized_at": 1795676550,
+          "counts": {
+            "total": 2,
+            "completed": 0,
+            "failed": 0
+          },
+          "cost_usd": null,
+          "liability": "settled"
+        },
+        {
+          "id": "batch-1795676394-5sIvdgHAj6LwalEEwRcx",
+          "model": "deepseek/deepseek-v4.1-flash-20261017",
+          "status": "failed",
+          "provider": "Together",
+          "created_at": 1795676394,
+          "finalized_at": 1795676399,
+          "counts": {
+            "total": 3,
+            "completed": 0,
+            "failed": 1
+          },
+          "cost_usd": null,
+          "liability": "settled"
+        }
+      ],
+      "dataQuality": {
+        "keys.batch": "measured",
+        "keys.free": "measured",
+        "credits": "measured",
+        "batches": "measured",
+        "activity_breakdown": "unavailable"
+      },
+      "user_id": "redacted",
+      "workspace_id": "redacted"
+    },
+    "VERITAS": {
+      "keys": {
+        "batch": {
+          "alias": "OR_VERITAS_BATCH_API_KEY",
+          "limit_usd": 10,
+          "limit_reset": "daily",
+          "limit_remaining_usd": 9.999991415,
+          "usage_usd": 8.585e-06,
+          "usage_daily_usd": 8.585e-06,
+          "usage_weekly_usd": 8.585e-06,
+          "usage_monthly_usd": 8.585e-06,
+          "free_model_daily": {
+            "used": 917,
+            "limit": 1000,
+            "remaining": 83
+          },
+          "allowed_data_regions": [
+            "global"
+          ]
+        },
+        "free": {
+          "alias": "OR_VERITAS_FREE_API_KEY",
+          "limit_usd": 1,
+          "limit_reset": null,
+          "limit_remaining_usd": 1,
+          "usage_usd": 0,
+          "usage_daily_usd": 0,
+          "usage_weekly_usd": 0,
+          "usage_monthly_usd": 0,
+          "free_model_daily": {
+            "used": 917,
+            "limit": 1000,
+            "remaining": 83
+          },
+          "allowed_data_regions": [
+            "global"
+          ]
+        }
+      },
+      "credits": {
+        "total_usd": 60,
+        "used_usd": 55.861910175,
+        "remaining_usd": 4.1381
+      },
+      "batches": [],
+      "dataQuality": {
+        "keys.batch": "measured",
+        "keys.free": "measured",
+        "credits": "measured",
+        "batches": "measured",
+        "activity_breakdown": "unavailable"
+      },
+      "user_id": "redacted",
+      "workspace_id": "redacted"
+    }
+  },
+  "agents": {
+    "haoma-delivery": {
+      "agentId": "haoma-delivery",
+      "name": "FOREMAN",
+      "sessions": 8,
+      "inputTokens": 320688,
+      "outputTokens": 23764,
+      "totalTokens": 263586,
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1017": 2,
+        "nvidia/nemotron-3-ultra-550b-a55b:free": 6
+      },
+      "lastUpdated": 1795952139956,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "reviewer": {
+      "agentId": "reviewer",
+      "name": "VERIDION",
+      "sessions": 5,
+      "inputTokens": 410790,
+      "outputTokens": 51519,
+      "totalTokens": 250421,
+      "models": {
+        "nvidia/nemotron-3-ultra-550b-a55b:free": 4,
+        "deepseek/deepseek-v4.1-flash-1017": 1
+      },
+      "lastUpdated": 1795950609102,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "main": {
+      "agentId": "main",
+      "name": "AXON",
+      "sessions": 6,
+      "inputTokens": 1435016,
+      "outputTokens": 37015,
+      "totalTokens": 647238,
+      "models": {
+        "gpt-6.1-sol": 1,
+        "gpt-6.2-sol": 2,
+        "deepseek/deepseek-v4.1-flash-1017": 2,
+        "~z-ai/glm-flash-latest": 1
+      },
+      "lastUpdated": 1795950460350,
+      "usageIncomplete": false,
+      "dataQuality": "measured"
+    },
+    "developer": {
+      "agentId": "developer",
+      "name": "FORGEX",
+      "sessions": 9,
+      "inputTokens": 421084,
+      "outputTokens": 18480,
+      "totalTokens": 197336,
+      "models": {
+        "particle-ai/particle-1:free": 4,
+        "~z-ai/glm-flash-latest": 1,
+        "google/gemma-4-31b-it:free": 1,
+        "baidu/ernie-5.5-flash-preview:free": 1,
+        "nvidia/nemotron-3-ultra-550b-a55b:free": 2
+      },
+      "lastUpdated": 1795950000831,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "designer": {
+      "agentId": "designer",
+      "name": "AETHRA",
+      "sessions": 6,
+      "inputTokens": 728739,
+      "outputTokens": 84755,
+      "totalTokens": 646091,
+      "models": {
+        "google/gemma-4-31b-it:free": 5,
+        "deepseek/deepseek-v4.1-flash-1017": 1
+      },
+      "lastUpdated": 1795945150217,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "qa": {
+      "agentId": "qa",
+      "name": "VALTRIX",
+      "sessions": 8,
+      "inputTokens": 629863,
+      "outputTokens": 117265,
+      "totalTokens": 425108,
+      "models": {
+        "google/gemma-4-31b-it:free": 3,
+        "deepseek/deepseek-v4.1-flash-1017": 1,
+        "nvidia/nemotron-3.5-super-vl:free": 4
+      },
+      "lastUpdated": 1795945031266,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "researcher": {
+      "agentId": "researcher",
+      "name": "VECTRA",
+      "sessions": 10,
+      "inputTokens": 664655,
+      "outputTokens": 152404,
+      "totalTokens": 527469,
+      "models": {
+        "google/gemma-4-31b-it:free": 3,
+        "deepseek/deepseek-v4.1-flash-1017": 3,
+        "anthropic/claude-haiku-5.5": 1,
+        "claude-haiku-5.5": 1,
+        "nvidia/nemotron-3.5-super-vl:free": 1,
+        "nvidia/nemotron-3.5-lightning:free": 1
+      },
+      "lastUpdated": 1795943995824,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "reliability": {
+      "agentId": "reliability",
+      "name": "VIGILIS",
+      "sessions": 4,
+      "inputTokens": 372774,
+      "outputTokens": 14313,
+      "totalTokens": 447375,
+      "models": {
+        "particle-ai/particle-1:free": 3,
+        "deepseek/deepseek-v4.1-flash-1017": 1
+      },
+      "lastUpdated": 1795943538340,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "gh-ops": {
+      "agentId": "gh-ops",
+      "name": "gh-ops",
+      "sessions": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "models": {
+        "particle-ai/particle-1:free": 1
+      },
+      "lastUpdated": 1795936350803,
+      "usageIncomplete": true,
+      "dataQuality": "stale"
+    },
+    "architect": {
+      "agentId": "architect",
+      "name": "NEXARCH",
+      "sessions": 2,
+      "inputTokens": 572707,
+      "outputTokens": 38071,
+      "totalTokens": 597762,
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1017": 2
+      },
+      "lastUpdated": 1795885018806,
+      "usageIncomplete": false,
+      "dataQuality": "measured"
+    },
+    "writer": {
+      "agentId": "writer",
+      "name": "LYRIX",
+      "sessions": 1,
+      "inputTokens": 35916,
+      "outputTokens": 1181,
+      "totalTokens": 33605,
+      "models": {
+        "deepseek/deepseek-v4.1-flash-1017": 1
+      },
+      "lastUpdated": 1795881137278,
+      "usageIncomplete": false,
+      "dataQuality": "measured"
+    }
+  },
+  "ledger": {
+    "jobs": [],
+    "spend": {
+      "2026-11-29": 1.159e-05,
+      "total": 1.159e-05
+    },
+    "accounts": {
+      "404": {
+        "keys": [
+          "OR_404_BATCH_API_KEY",
+          "OR_404_FREE_API_KEY"
+        ],
+        "batch_status": "VERIFIED-E2E",
+        "note": "Sail Research route verified; Together provider outage observed"
+      },
+      "VERITAS": {
+        "keys": [
+          "OR_VERITAS_BATCH_API_KEY",
+          "OR_VERITAS_FREE_API_KEY"
+        ],
+        "batch_status": "BLOCKED-ACCOUNT-SETTINGS",
+        "note": "allowed-providers account setting blocks :batch and :free provider sets; paid interactive works"
+      }
+    }
+  },
+  "dataQuality": {
+    "accounts": "measured (OpenRouter API via egress proxy, sentinels only)",
+    "agentTokens": "measured",
+    "activityBreakdown": "unavailable \u2014 /activity requires a management key",
+    "spend": "measured (batch usage.cost) + estimated (pending liabilities)"
+  },
+  "sanitization": "account identifiers redacted; no credential values present"
+}
