@@ -1,0 +1,16 @@
+[package]
+name = "orintel"
+version = "0.2.0"
+edition = "2021"
+description = "OpenRouter intel + batch harness for HAOMA delivery (Rust replacement for telemetry.py, gen_board.py, sanitize_for_publish.py, harness/or_batch.py)"
+
+[[bin]]
+name = "orintel"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+opt-level = 2
+strip = true

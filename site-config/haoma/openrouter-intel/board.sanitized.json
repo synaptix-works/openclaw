@@ -8,10 +8,10 @@
           "limit_usd": 5,
           "limit_reset": "daily",
           "limit_remaining_usd": 4.99999695,
-          "usage_usd": 3.05e-06,
-          "usage_daily_usd": 3.05e-06,
-          "usage_weekly_usd": 3.05e-06,
-          "usage_monthly_usd": 3.05e-06,
+          "usage_usd": 3.05e-6,
+          "usage_daily_usd": 3.05e-6,
+          "usage_weekly_usd": 3.05e-6,
+          "usage_monthly_usd": 3.05e-6,
           "free_model_daily": {
             "used": 1,
             "limit": 1000,
@@ -58,7 +58,7 @@
             "completed": 1,
             "failed": 0
           },
-          "cost_usd": 3.05e-06,
+          "cost_usd": 3.05e-6,
           "liability": "settled"
         },
         {
@@ -184,10 +184,10 @@
           "limit_usd": 10,
           "limit_reset": "daily",
           "limit_remaining_usd": 9.999991415,
-          "usage_usd": 8.585e-06,
-          "usage_daily_usd": 8.585e-06,
-          "usage_weekly_usd": 8.585e-06,
-          "usage_monthly_usd": 8.585e-06,
+          "usage_usd": 8.585e-6,
+          "usage_daily_usd": 8.585e-6,
+          "usage_weekly_usd": 8.585e-6,
+          "usage_monthly_usd": 8.585e-6,
           "free_model_daily": {
             "used": 917,
             "limit": 1000,
@@ -410,8 +410,8 @@
   "ledger": {
     "jobs": [],
     "spend": {
-      "2026-11-29": 1.159e-05,
-      "total": 1.159e-05
+      "2026-11-29": 0.00001159,
+      "total": 0.00001159
     },
     "accounts": {
       "404": {
@@ -435,7 +435,7 @@
   "dataQuality": {
     "accounts": "measured (OpenRouter API via egress proxy, sentinels only)",
     "agentTokens": "measured",
-    "activityBreakdown": "unavailable \u2014 /activity requires a management key",
+    "activityBreakdown": "unavailable — /activity requires a management key",
     "spend": "measured (batch usage.cost) + estimated (pending liabilities)"
   },
   "sanitization": "account identifiers redacted; no credential values present"

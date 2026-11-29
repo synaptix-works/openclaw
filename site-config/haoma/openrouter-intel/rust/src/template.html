@@ -1,81 +1,5 @@
-#!/usr/bin/env python3
-"""Generate the OpenRouter intel drill-down board (single-file HTML) from board.json."""
-import json, sys
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-IN = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "board.json"
-OUTP = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "openrouter-board.html"
-board = json.loads(IN.read_text())
-
-AGENT_META = {
-    # agentId: (role, account, credential_alias, primary, secondary, fallbacks, routing, mode, task, status, last_success, blockers)
-    "main": ("AXON · HQ", "runtime (OpenAI OAuth)", "openai:ssadeghi404", "gpt-6.1-sol", "—",
-             "gemma-4-31b-it:free, particle-1:free", "primary→fallback", "paid", "Executive routing", "active", "2026-11-29 03:29", "none"),
-    "haoma-delivery": ("FOREMAN · delivery lead", "runtime (OpenRouter)", "openrouter:manual", "deepseek-v4.1-flash-1017", "—",
-             "nemotron-3-ultra:free, gemma-4-31b-it:free", "primary→fallback", "paid", "OpenRouter intel board", "active", "2026-11-29 03:31", "VERITAS account block; 7 owner decisions"),
-    "architect": ("NEXARCH · architect", "runtime (OpenRouter)", "openrouter:manual", "deepseek-v4.1-flash-1017", "—",
-             "gemma-4-31b-it:free, particle-1:free", "primary→fallback", "paid", "—", "idle", "2026-11-28 08:30", "none"),
-    "designer": ("AETHRA · designer", "runtime (OpenRouter)", "openrouter:manual", "deepseek-1017 (pinned); config gemma-4-31b:free", "—",
-             "—", "pinned session override", "paid", "RD-TOKENS wave", "idle", "2026-11-29 01:30", "writer slot for W2 patch"),
-    "developer": ("FORGEX · developer", "runtime (OpenRouter)", "openrouter:default", "glm-flash-latest", "—",
-             "particle-1:free, flint-v1.0:free, gemma-4-31b:free", "primary→fallback", "paid", "—", "blocked", "—", "E2 exec approval gate"),
-    "qa": ("VALTRIX · qa", "runtime (OpenRouter)", "openrouter:manual", "deepseek-v4.1-flash-1017", "—",
-             "nemotron-3-ultra:free, particle-1:free", "primary→fallback", "paid", "CT harness", "idle", "2026-11-29 01:35", "none"),
-    "reliability": ("VIGILIS · reliability", "runtime (OpenRouter)", "openrouter:manual", "deepseek-v4.1-flash-1017", "—",
-             "nemotron-3-ultra:free, gemma-4-31b:free", "primary→fallback", "paid", "Platform diagnosis", "idle", "2026-11-29 01:39", "BEAT-V owner decision"),
-    "researcher": ("VECTRA · researcher", "runtime (OpenRouter)", "openrouter:manual", "gemma-4-31b-it:free", "—",
-             "nemotron-3-ultra:free, particle-1:free", "primary→fallback", "free", "—", "idle", "2026-11-29 00:50", "none"),
-    "reviewer": ("VERIDION · reviewer", "runtime (OpenRouter)", "openrouter:manual", "nemotron-3-ultra:free", "—",
-             "gemma-4-31b-it:free, particle-1:free", "primary→fallback", "free", "Financial verification", "queued", "2026-11-29 01:39", "usage telemetry incomplete"),
-    "writer": ("LYRIX · writer", "runtime (OpenRouter)", "openrouter:manual", "deepseek-v4.1-flash-1017", "—",
-             "gemma-4-26b:free, nemotron-3-ultra:free", "primary→fallback", "paid", "—", "idle", "2026-11-28 07:40", "none"),
-    "gh-ops": ("gh-ops · lane", "runtime (OpenRouter)", "openrouter:manual", "unknown", "—", "—", "—", "unknown", "—", "idle", "—", "telemetry incomplete"),
-}
-
-accounts = board["accounts"]
-agents = board["agents"]
-ledger = board.get("ledger", {})
-batches = []
-for aname, a in accounts.items():
-    for b in a.get("batches", []):
-        b["account"] = aname
-        batches.append(b)
-
-rows = []
-COST_TODAY = {
-    "main": "$0.02 (session)", "haoma-delivery": "$1.81", "architect": "$0.0000",
-    "designer": "$0.0052", "developer": "$0.0000", "qa": "$0.0000",
-    "reliability": "$0.0000", "researcher": "$0.0000", "reviewer": "$0.0000",
-    "writer": "$0.0000", "gh-ops": "unavailable",
-}
-for aid, meta in AGENT_META.items():
-    g = agents.get(aid, {})
-    role, acct, cred, primary, secondary, fallbacks, routing, mode, task, status, last_ok, blockers = meta
-    rows.append({
-        "id": aid, "role": role, "account": acct, "credential": cred, "primary": primary,
-        "secondary": secondary, "fallbacks": fallbacks, "routing": routing, "mode": mode,
-        "task": task, "status": status, "lastSuccess": last_ok, "blockers": blockers,
-        "sessions": g.get("sessions", 0), "tokensIn": g.get("inputTokens", 0),
-        "tokensOut": g.get("outputTokens", 0), "totalTokens": g.get("totalTokens", 0),
-        "quality": g.get("dataQuality", "unavailable"),
-        "costToday": COST_TODAY.get(aid, "unavailable"),
-        "actualModels": g.get("models", {}),
-        "completed": "unavailable", "failed": "unavailable", "accepted": "unavailable",
-        "costPerAccepted": "unavailable", "latency": "unavailable",
-        "reasoningTokens": "unavailable", "cachedTokens": "unavailable",
-    })
-
-payload = {
-    "generatedAt": board["generatedAt"],
-    "accounts": accounts,
-    "agents": rows,
-    "batches": batches,
-    "ledger": ledger,
-    "dataQuality": board.get("dataQuality", {}),
-}
-
-HTML = """<!DOCTYPE html>
+<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenRouter Intel — AXON board</title>
 <style>
@@ -194,9 +118,4 @@ $('#foot').textContent = 'Ledger: total ' + money(DATA.ledger?.spend?.total) + '
 ['#fAccount','#fMode','#fQuality'].forEach(s=>$(s).onchange=render);
 $('#fText').oninput=render;
 render();
-</script></body></html>"""
-
-html = HTML.replace("__DATA__", json.dumps(payload))
-out = OUTP
-out.write_text(html)
-print("wrote", out, len(html), "bytes")
+</script></body></html>
