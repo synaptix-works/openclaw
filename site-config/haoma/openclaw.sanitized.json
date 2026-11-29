@@ -1,0 +1,1233 @@
+{
+  "agents": {
+    "defaults": {
+      "experimental": {
+        "decisionAssistance": true
+      },
+      "model": {
+        "primary": "openrouter/~z-ai/glm-flash-latest",
+        "fallbacks": [
+          "openrouter/particle-ai/particle-1:free"
+        ]
+      },
+      "models": {
+        "openai/gpt-6-astra": {},
+        "openai/gpt-6.1-sol": {}
+      },
+      "subagents": {
+        "maxChildrenPerAgent": 16,
+        "maxConcurrent": 4,
+        "maxSpawnDepth": 2,
+        "model": {
+          "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        }
+      },
+      "systemAgent": {
+        "agentId": "developer"
+      },
+      "thinkingDefault": "medium",
+      "utilityModel": {
+        "primary": "openrouter/~z-ai/glm-flash-latest",
+        "fallbacks": [
+          "openrouter/z-ai/glm-4.7-flash"
+        ]
+      },
+      "decisionModel": "openrouter/~typesafe/jev-latest",
+      "embeddedAgent": {
+        "projectSettingsPolicy": "trusted"
+      }
+    },
+    "ownership": "explicit",
+    "entries": {
+      "architect": {
+        "agentDir": "/Users/shahab/.openclaw/agents/architect/agent",
+        "identity": {
+          "name": "NEXARCH"
+        },
+        "name": "NEXARCH",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-31b-it:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-architect",
+        "model": {
+          "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "designer": {
+        "agentDir": "/Users/shahab/.openclaw/agents/designer/agent",
+        "identity": {
+          "name": "AETHRA"
+        },
+        "name": "AETHRA",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/google/gemma-4-31b-it:free",
+            "fallbacks": [
+              "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-designer",
+        "model": {
+          "primary": "openrouter/google/gemma-4-31b-it:free",
+          "fallbacks": [
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "developer": {
+        "agentDir": "/Users/shahab/.openclaw/agents/developer/agent",
+        "identity": {
+          "name": "FORGEX"
+        },
+        "name": "FORGEX",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/particle-ai/particle-1:free",
+            "fallbacks": [
+              "openrouter/recursive/flint-v1.0:free",
+              "openrouter/google/gemma-4-31b-it:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "swarm",
+            "mcp",
+            "codex_plugins"
+          ],
+          "profile": "full",
+          "exec": {
+            "mode": "ask"
+          },
+          "elevated": {
+            "enabled": false
+          },
+          "github": {
+            "profileId": "REDACTED",
+            "kind": "oauth",
+            "gitAuthor": {
+              "name": "mashtii85",
+              "email": "80046239+mashtii85@users.noreply.github.com"
+            }
+          },
+          "alsoAllow": [
+            "browser",
+            "canvas",
+            "show_widget",
+            "message",
+            "openclaw",
+            "nodes",
+            "computer",
+            "mobile_ui",
+            "agents_list",
+            "transcripts",
+            "tts",
+            "pdf",
+            "discussion",
+            "diffs",
+            "dir_fetch",
+            "dir_list",
+            "file_fetch",
+            "file_write",
+            "firecrawl_scrape",
+            "firecrawl_search",
+            "github_read",
+            "github_search",
+            "local_image",
+            "llm-task",
+            "lobster",
+            "lcm_describe",
+            "lcm_expand",
+            "lcm_expand_query",
+            "lcm_grep",
+            "intent",
+            "wiki_apply",
+            "wiki_get",
+            "wiki_lint",
+            "wiki_search",
+            "wiki_status",
+            "talk_voice",
+            "whatsapp_call",
+            "whatsapp_login",
+            "workboard_attachment_add",
+            "workboard_attachment_delete",
+            "workboard_attachment_read",
+            "workboard_block",
+            "workboard_board_archive",
+            "workboard_board_create",
+            "workboard_board_delete",
+            "workboard_boards",
+            "workboard_claim",
+            "workboard_comment",
+            "workboard_complete",
+            "workboard_create",
+            "workboard_decompose",
+            "workboard_dispatch",
+            "workboard_heartbeat",
+            "workboard_link",
+            "workboard_list",
+            "workboard_move",
+            "workboard_notify_advance",
+            "workboard_notify_events",
+            "workboard_notify_list",
+            "workboard_notify_subscribe",
+            "workboard_notify_unsubscribe",
+            "workboard_promote",
+            "workboard_proof",
+            "workboard_protocol_violation",
+            "workboard_read",
+            "workboard_reassign",
+            "workboard_reclaim",
+            "workboard_release",
+            "workboard_runs",
+            "workboard_sessions_board_move",
+            "workboard_sessions_board_read",
+            "workboard_sessions_board_update",
+            "workboard_specify",
+            "workboard_stats",
+            "workboard_unblock",
+            "workboard_worker_log"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-developer",
+        "model": {
+          "primary": "openrouter/z-ai/glm-5.3-flash",
+          "fallbacks": [
+            "openrouter/particle-ai/particle-1:free",
+            "openrouter/recursive/flint-v1.0:free",
+            "openrouter/google/gemma-4-31b-it:free"
+          ]
+        },
+        "modelPolicy": {
+          "allow": [
+            "openrouter/deepseek/deepseek-v4.1-flash",
+            "openai/gpt-6.1-sol",
+            "openrouter/google/gemini-3.1-pro-preview",
+            "openrouter/particle-ai/particle-1:free",
+            "openrouter/recursive/flint-v1.0:free",
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "openrouter/baidu/ernie-5.5-flash-preview:free",
+            "openrouter/*",
+            "openai/*"
+          ]
+        },
+        "utilityModel": "openrouter/google/gemma-4-31b-it:free"
+      },
+      "main": {
+        "identity": {
+          "avatar": "data:image/jpeg;base64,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",
+          "name": "AXON"
+        },
+        "model": {
+          "fallbacks": [
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/particle-ai/particle-1:free"
+          ],
+          "primary": "openai/gpt-6.1-sol"
+        },
+        "models": {
+          "apple-fm/system": {
+            "agentRuntime": {
+              "id": "openclaw"
+            }
+          }
+        },
+        "name": "AXON",
+        "subagents": {
+          "allowAgents": [
+            "developer",
+            "writer",
+            "researcher",
+            "reviewer",
+            "architect",
+            "qa",
+            "designer",
+            "reliability",
+            "haoma-delivery"
+          ],
+          "delegationMode": "prefer",
+          "requireAgentId": true,
+          "model": {
+            "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-31b-it:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "profile": "full",
+          "deny": [
+            "node_inference"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "workspace": "/Users/shahab/.openclaw/workspace",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "qa": {
+        "agentDir": "/Users/shahab/.openclaw/agents/qa/agent",
+        "identity": {
+          "name": "VALTRIX"
+        },
+        "name": "VALTRIX",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/google/gemma-4-31b-it:free",
+            "fallbacks": [
+              "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-qa",
+        "model": {
+          "primary": "openrouter/google/gemma-4-31b-it:free",
+          "fallbacks": [
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "reliability": {
+        "agentDir": "/Users/shahab/.openclaw/agents/reliability/agent",
+        "identity": {
+          "name": "VIGILIS"
+        },
+        "name": "VIGILIS",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/particle-ai/particle-1:free",
+            "fallbacks": [
+              "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+              "openrouter/google/gemma-4-31b-it:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-reliability",
+        "model": {
+          "primary": "openrouter/particle-ai/particle-1:free",
+          "fallbacks": [
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "openrouter/google/gemma-4-31b-it:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "researcher": {
+        "agentDir": "/Users/shahab/.openclaw/agents/researcher/agent",
+        "identity": {
+          "name": "VECTRA",
+          "avatar": "data:image/jpeg;base64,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"
+        },
+        "name": "VECTRA",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/google/gemma-4-31b-it:free",
+            "fallbacks": [
+              "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-researcher",
+        "model": {
+          "primary": "openrouter/google/gemma-4-31b-it:free",
+          "fallbacks": [
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "reviewer": {
+        "agentDir": "/Users/shahab/.openclaw/agents/reviewer/agent",
+        "identity": {
+          "name": "VERIDION"
+        },
+        "name": "VERIDION",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-31b-it:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-reviewer",
+        "model": {
+          "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "writer": {
+        "agentDir": "/Users/shahab/.openclaw/agents/writer/agent",
+        "identity": {
+          "name": "LYRIX"
+        },
+        "name": "LYRIX",
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/google/gemma-4-31b-it:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-26b-a4b-it:free",
+              "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+            ]
+          }
+        },
+        "tools": {
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-writer",
+        "model": {
+          "primary": "openrouter/google/gemma-4-31b-it:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-26b-a4b-it:free",
+            "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openai/gpt-6.1-sol"
+      },
+      "haoma-delivery": {
+        "name": "FOREMAN",
+        "workspace": "/Users/shahab/.openclaw/workspace-haoma-delivery",
+        "agentDir": "/Users/shahab/.openclaw/agents/haoma-delivery/agent",
+        "identity": {
+          "name": "FOREMAN"
+        },
+        "model": {
+          "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/particle-ai/particle-1:free"
+          ]
+        },
+        "subagents": {
+          "allowAgents": [
+            "researcher",
+            "architect",
+            "writer",
+            "developer",
+            "qa",
+            "reviewer",
+            "reliability",
+            "designer"
+          ],
+          "model": {
+            "primary": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-31b-it:free",
+              "openrouter/particle-ai/particle-1:free"
+            ]
+          }
+        },
+        "tools": {
+          "profile": "full",
+          "deny": [
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openrouter/~typesafe/jev-latest"
+      },
+      "sophia": {
+        "name": "SOPHIA",
+        "description": "Independent executive counselor to AXON; advisory only; staged pending billing and runtime qualification.",
+        "workspace": "/Users/shahab/.openclaw/workspace-sophia",
+        "agentDir": "/Users/shahab/.openclaw/agents/sophia/agent",
+        "model": {
+          "primary": "openrouter/google/gemma-4-31b-it:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-26b-a4b-it:free"
+          ]
+        },
+        "modelPolicy": {
+          "allow": [
+            "openrouter/deepseek/deepseek-v4.1-flash-1017",
+            "openrouter/deepseek/deepseek-v4.1-flash",
+            "openrouter/z-ai/glm-5.3-flash",
+            "openrouter/google/gemma-4-31b-it:free",
+            "openrouter/baidu/ernie-5.5-flash-preview:free",
+            "openrouter/google/gemma-4-26b-a4b-it:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "decisionModel": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "thinkingDefault": "high",
+        "skills": [
+          "gstack-openclaw-office-hours"
+        ],
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/google/gemma-4-31b-it:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-26b-a4b-it:free"
+            ]
+          }
+        },
+        "runtime": {
+          "type": "embedded"
+        },
+        "tools": {
+          "profile": "minimal",
+          "allow": [
+            "session_status"
+          ],
+          "deny": [
+            "exec",
+            "process",
+            "read",
+            "write",
+            "edit",
+            "apply_patch",
+            "sessions_spawn",
+            "swarm",
+            "gateway",
+            "openclaw",
+            "secrets",
+            "computer",
+            "browser",
+            "mcp",
+            "plugins",
+            "message",
+            "cron"
+          ],
+          "codeMode": false,
+          "swarm": false,
+          "exec": {
+            "mode": "deny"
+          },
+          "elevated": {
+            "enabled": false
+          }
+        }
+      },
+      "sapiens": {
+        "name": "SAPIENS",
+        "workspace": "/Users/shahab/.openclaw/workspace-sapiens",
+        "agentDir": "/Users/shahab/.openclaw/agents/sapiens/agent",
+        "identity": {
+          "name": "SAPIENS"
+        }
+      },
+      "gh-ops": {
+        "name": "GH OPS",
+        "identity": {
+          "name": "GH OPS"
+        },
+        "workspace": "/Users/shahab/.openclaw/workspace-gh",
+        "agentDir": "/Users/shahab/.openclaw/agents/gh-ops/agent",
+        "model": {
+          "primary": "openrouter/particle-ai/particle-1:free",
+          "fallbacks": [
+            "openrouter/google/gemma-4-31b-it:free"
+          ]
+        },
+        "utilityModel": "openrouter/deepseek/deepseek-v4.1-flash",
+        "tools": {
+          "profile": "coding",
+          "deny": [
+            "sessions_spawn",
+            "swarm",
+            "openclaw",
+            "gateway",
+            "secrets",
+            "computer",
+            "browser",
+            "mcp",
+            "codex_plugins",
+            "plugins",
+            "message"
+          ],
+          "exec": {
+            "mode": "ask"
+          },
+          "elevated": {
+            "enabled": false
+          }
+        },
+        "subagents": {
+          "allowAgents": [],
+          "model": {
+            "primary": "openrouter/particle-ai/particle-1:free",
+            "fallbacks": [
+              "openrouter/google/gemma-4-31b-it:free"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "auth": {
+    "profiles": {
+      "openai:default": {
+        "mode": "api_key",
+        "provider": "openrouter"
+      },
+      "openrouter:manual": {
+        "provider": "openrouter",
+        "mode": "api_key"
+      }
+    }
+  },
+  "browser": {
+    "enabled": true,
+    "profiles": {
+      "imported": {
+        "cdpPort": 18801
+      },
+      "imported-2": {
+        "cdpPort": 18802
+      }
+    },
+    "defaultProfile": "imported-2"
+  },
+  "commands": {
+    "config": true,
+    "mcp": true,
+    "nativeSkills": true,
+    "plugins": true,
+    "bash": true,
+    "debug": true,
+    "text": true
+  },
+  "database": {
+    "engine": "sqlite"
+  },
+  "diagnostics": {
+    "cacheTrace": {
+      "enabled": true
+    },
+    "enabled": true,
+    "otel": {
+      "captureContent": true,
+      "enabled": true,
+      "logs": true,
+      "metrics": true,
+      "traces": true
+    }
+  },
+  "env": {
+    "shellEnv": {
+      "enabled": true
+    }
+  },
+  "gateway": {
+    "auth": {
+      "mode": "token",
+      "token": "REDACTED"
+    },
+    "bind": "loopback",
+    "controlUi": {
+      "experimental": {
+        "customPlugins": true,
+        "templates": true
+      }
+    },
+    "mode": "local",
+    "remote": {
+      "transport": "direct",
+      "url": "wss://shahabs-MacBook-Pro-6.local:18789"
+    },
+    "tailscale": {
+      "mode": "off"
+    },
+    "tls": {
+      "enabled": false
+    },
+    "trustedProxies": [
+      "127.0.0.1"
+    ]
+  },
+  "logging": {
+    "audit": {
+      "enabled": true,
+      "executionIdentity": true
+    },
+    "consoleLevel": "error",
+    "consoleStyle": "json",
+    "level": "warn"
+  },
+  "memory": {
+    "search": {
+      "cache": {
+        "enabled": true
+      },
+      "enabled": true,
+      "rememberAcrossConversations": true
+    }
+  },
+  "messages": {
+    "groupChat": {
+      "visibleReplies": true
+    },
+    "queue": {
+      "drop": "summarize",
+      "mode": "steer"
+    }
+  },
+  "meta": {
+    "lastTouchedVersion": "2026.11.9",
+    "migrations": {
+      "modelPolicyAllowlist": true,
+      "utilityModelSeparation": true
+    }
+  },
+  "models": {
+    "providers": {
+      "apple-fm": {
+        "api": "openai-completions",
+        "authHeader": false,
+        "baseUrl": "http://127.0.0.1:11435/v1",
+        "models": [
+          {
+            "api": "openai-completions",
+            "compat": {
+              "supportsDeveloperRole": false,
+              "supportsJsonSchemaResponseFormat": true,
+              "supportsTools": true,
+              "supportsUsageInStreaming": true
+            },
+            "contextWindow": 8192,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0
+            },
+            "id": "system",
+            "input": [
+              "text"
+            ],
+            "maxTokens": 1024,
+            "name": "AFM 3 Core Advanced",
+            "reasoning": false
+          }
+        ],
+        "timeoutSeconds": 120
+      },
+      "llama-cpp": {
+        "baseUrl": "http://127.0.0.1:19432/v1",
+        "api": "openai-completions",
+        "timeoutSeconds": 600,
+        "request": {
+          "allowPrivateNetwork": true
+        },
+        "localService": {
+          "command": "/Users/shahab/.openclaw/tools/llama.cpp/b11960/llama-b11960/llama-server",
+          "args": [
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "19432",
+            "--models-preset",
+            "/Users/shahab/.openclaw/tools/llama.cpp/models-axon-local.ini",
+            "--models-max",
+            "2",
+            "--metrics",
+            "--no-ui"
+          ],
+          "healthUrl": "http://127.0.0.1:19432/health",
+          "readyTimeoutMs": 30000,
+          "idleStopMs": 600000
+        },
+        "models": [
+          {
+            "id": "lfm3-1.7b-q4_k_m",
+            "name": "LFM3 1.7B (Q4_K_M, llama.cpp)",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 65536,
+            "contextTokens": 65536,
+            "maxTokens": 4096,
+            "params": {
+              "modelPath": "/Users/shahab/.openclaw/models/llama.cpp/LFM3-1.7B-Q4_K_M.gguf",
+              "contextSize": 65536,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            },
+            "compat": {
+              "supportsTools": true,
+              "supportsUsageInStreaming": true,
+              "toolSchemaProfile": "llamacpp"
+            }
+          },
+          {
+            "id": "qwen3.5-4b",
+            "name": "Qwen3.5 4B (Q4_K_M, llama.cpp)",
+            "api": "openai-completions",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "compat": {
+              "supportsTools": true,
+              "supportsUsageInStreaming": true,
+              "toolSchemaProfile": "llamacpp"
+            },
+            "params": {
+              "modelPath": "/Users/shahab/.openclaw/models/llama.cpp/Qwen3.5-4B-Q4_K_M.gguf",
+              "contextSize": 32768,
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "active-memory": {
+        "enabled": true
+      },
+      "advisor": {
+        "enabled": true
+      },
+      "anthropic": {
+        "config": {
+          "sessionCatalog": {
+            "enabled": false
+          }
+        }
+      },
+      "apple-fm": {
+        "enabled": true
+      },
+      "browser": {
+        "enabled": true
+      },
+      "canva": {
+        "enabled": true
+      },
+      "code-mode-quickjs": {
+        "enabled": true
+      },
+      "codex": {
+        "config": {
+          "appServer": {
+            "homeScope": "agent",
+            "approvalPolicy": "on-request"
+          },
+          "sessionCatalog": {
+            "enabled": true
+          },
+          "computerUse": {
+            "autoInstall": true,
+            "autoRepair": true,
+            "enabled": false,
+            "healthCheckEnabled": false,
+            "strictReadiness": false
+          },
+          "codexPlugins": {
+            "allow_destructive_actions": false
+          }
+        },
+        "enabled": false
+      },
+      "copilot-proxy": {
+        "enabled": false
+      },
+      "deep-research": {
+        "enabled": true
+      },
+      "diagnostics-otel": {
+        "enabled": false
+      },
+      "diagnostics-prometheus": {
+        "enabled": true
+      },
+      "diffs": {
+        "enabled": true
+      },
+      "duckduckgo": {
+        "enabled": true,
+        "hooks": {
+          "allowConversationAccess": true
+        },
+        "config": {
+          "webSearch": {
+            "safeSearch": "moderate"
+          }
+        }
+      },
+      "firecrawl": {
+        "enabled": true,
+        "config": {
+          "webSearch": {
+            "apiKey": "REDACTED"
+          },
+          "webFetch": {
+            "apiKey": "REDACTED"
+          }
+        },
+        "subagent": {
+          "allowedModels": [
+            ""
+          ]
+        }
+      },
+      "frontend-craft": {
+        "enabled": false
+      },
+      "github-copilot": {
+        "enabled": false
+      },
+      "google": {
+        "enabled": true
+      },
+      "graphify-mcp": {
+        "enabled": true
+      },
+      "huggingface": {
+        "enabled": false
+      },
+      "knowledge": {
+        "enabled": true
+      },
+      "llama-cpp": {
+        "enabled": false
+      },
+      "llm-task": {
+        "config": {},
+        "enabled": true,
+        "llm": {
+          "allowAuthProfileOverride": true,
+          "allowModelOverride": true
+        }
+      },
+      "lobster": {
+        "enabled": true
+      },
+      "memory-wiki": {
+        "enabled": true
+      },
+      "notes": {
+        "enabled": true
+      },
+      "openai": {
+        "enabled": true
+      },
+      "openrouter": {
+        "enabled": true
+      },
+      "parallel": {
+        "enabled": false
+      },
+      "perplexity": {
+        "enabled": true
+      },
+      "policy": {
+        "enabled": true
+      },
+      "searxng": {
+        "enabled": true
+      },
+      "session-share": {
+        "enabled": true
+      },
+      "tasks": {
+        "enabled": true
+      },
+      "tavily": {
+        "enabled": false
+      },
+      "team-reports": {
+        "enabled": false
+      },
+      "tokenjuice": {
+        "enabled": true
+      },
+      "typesafe": {
+        "enabled": true
+      },
+      "workboard": {
+        "enabled": true
+      },
+      "lossless-claw": {
+        "enabled": true
+      },
+      "ollama": {
+        "enabled": false
+      },
+      "memory-core": {
+        "enabled": true,
+        "config": {
+          "dreaming": {
+            "enabled": true,
+            "timezone": "America/Los_Angeles",
+            "frequency": "0 3 * * *"
+          }
+        }
+      },
+      "whatsapp": {
+        "enabled": true
+      },
+      "nvidia": {
+        "enabled": false
+      },
+      "brave": {
+        "enabled": true
+      }
+    },
+    "slots": {
+      "contextEngine": "lossless-claw"
+    }
+  },
+  "skills": {
+    "entries": {
+      "openai-whisper-api": {
+        "enabled": false
+      },
+      "sherpa-onnx-tts": {
+        "enabled": false
+      },
+      "trello": {
+        "enabled": false
+      },
+      "weather": {
+        "enabled": false
+      },
+      "oracle": {
+        "enabled": false
+      }
+    },
+    "install": {
+      "nodeManager": "npm"
+    },
+    "workshop": {
+      "autonomous": {
+        "mode": "auto"
+      }
+    }
+  },
+  "talk": {
+    "agentId": "main",
+    "consultThinkingLevel": "medium",
+    "interruptOnSpeech": true,
+    "realtime": {
+      "brain": "direct-tools",
+      "silenceDurationMs": 700,
+      "transport": "gateway-relay",
+      "provider": "openai",
+      "speakerVoice": "verse",
+      "mode": "realtime"
+    },
+    "consultFastMode": true
+  },
+  "telemetry": {
+    "consentedAt": "2026-11-18T15:21:08.321Z",
+    "enabled": false
+  },
+  "tools": {
+    "profile": "full",
+    "web": {
+      "search": {
+        "provider": "duckduckgo",
+        "maxResults": 3
+      }
+    },
+    "exec": {
+      "mode": "auto"
+    }
+  },
+  "tts": {
+    "modelOverrides": {
+      "allowVoice": true,
+      "allowText": true,
+      "allowNormalization": true,
+      "enabled": true,
+      "allowVoiceSettings": true
+    },
+    "auto": "always",
+    "enabled": true
+  },
+  "ui": {
+    "prefs": {
+      "chatPersistCommentary": true,
+      "chatSendShortcut": "modifier-enter",
+      "chatShowThinking": true,
+      "chatShowToolCalls": true,
+      "theme": "knot",
+      "themeMode": "dark",
+      "chatFollowUpMode": "steer"
+    }
+  },
+  "update": {
+    "auto": {
+      "enabled": true
+    }
+  },
+  "wizard": {
+    "accessMode": "full",
+    "lastRunAt": "2026-11-24T01:19:48.873Z",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local",
+    "lastRunVersion": "2026.11.7",
+    "securityAcknowledgedAt": "2026-11-18T15:21:00.951Z"
+  },
+  "channels": {
+    "whatsapp": {
+      "enabled": true,
+      "selfChatMode": true,
+      "dmPolicy": "allowlist",
+      "allowFrom": [
+        "989195078781"
+      ],
+      "pluginHooks": {
+        "messageReceived": true
+      },
+      "configWrites": false
+    }
+  },
+  "bindings": [
+    {
+      "agentId": "haoma-delivery",
+      "match": {
+        "channel": "whatsapp",
+        "accountId": "default"
+      }
+    }
+  ],
+  "session": {
+    "maintenance": {
+      "coldStorage": {
+        "enabled": true
+      }
+    }
+  },
+  "mcp": {
+    "apps": {
+      "enabled": true
+    }
+  },
+  "security": {
+    "installPolicy": {
+      "enabled": true
+    }
+  }
+}
