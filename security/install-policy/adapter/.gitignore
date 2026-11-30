@@ -1,1 +1,6 @@
 target/
+
+# Rust qualification fixture source, not generated executable output.
+!src/bin/
+!src/bin/harness.rs
+!src/bin/fake_scanner.rs
