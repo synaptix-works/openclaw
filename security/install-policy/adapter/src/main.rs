@@ -324,7 +324,7 @@ fn verify_host_peer(settings: &Settings) -> Res<PeerPin> {
     fn pin_walk(st_state: &mut PinState, peer_root: &Path, fd: &Fd, rel: &str, depth: u32) -> Res<()> {
         need(depth <= 64, "peer depth limit")?;
         let start = posh::fstat(fd)?;
-        for name in listdir(fd)? {
+        for name in listdir(fd, PEER_MAX_FILES.saturating_sub(st_state.count), st_state.deadline)? {
             need(Instant::now() < st_state.deadline, "peer inspection time limit")?;
             st_state.count += 1;
             need(st_state.count <= PEER_MAX_FILES, "peer entry limit")?;
@@ -594,7 +594,7 @@ impl<'a> Digester<'a> {
         need(depth <= 64, "depth limit")?;
         let start = posh::fstat(fd)?;
         owned(&start, Some(libc::S_IFDIR as u32))?;
-        for name in listdir(fd)? {
+        for name in listdir(fd, self.settings.max_files.saturating_sub(self.count), self.deadline)? {
             need(Instant::now() < self.deadline, "inspection time limit")?;
             self.count += 1;
             need(self.count <= self.settings.max_files, "entry limit")?;
