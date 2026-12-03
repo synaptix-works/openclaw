@@ -1,0 +1,57 @@
+# openclaw-gemini-app
+
+This is the private Synaptix copy of upstream 0.1.13. Read [REVIEW.md](REVIEW.md)
+for provenance, permission changes, and validation limits. Google AI Pro support
+is advertised upstream; this copy's reduced-scope live login is not yet verified.
+
+[![npm](https://img.shields.io/npm/v/openclaw-gemini-app?logo=npm&label=openclaw-gemini-app)](https://www.npmjs.com/package/openclaw-gemini-app)
+[![ClawHub](https://img.shields.io/badge/ClawHub-openclaw--gemini--app-F97316)](https://clawhub.ai/shawtim/plugins/openclaw-gemini-app)
+
+![openclaw-gemini-app — Native OpenClaw Provider Plugin for Gemini over Direct HTTP/2](https://raw.githubusercontent.com/ShawTim/gemini-app2api/main/docs/assets/openclaw-extension.jpg)
+
+Zero-dependency native Google Gemini HTTP/2 provider plugin for **OpenClaw** (`openclaw`). Connect your Google Gemini subscription (**AI Pro**, **AI Ultra**, or **Free**) directly in-process via OAuth—no local gateway server, no Docker, and zero external npm dependencies.
+
+## Install
+
+### From this reviewed repository
+
+```bash
+openclaw plugins install ./integrations/gemini-app
+```
+
+The upstream npm and ClawHub packages do not include this copy's changes.
+
+## Sign In & Select a Model
+
+```bash
+openclaw models auth login --provider gemini-app
+```
+
+Both local browser OAuth and remote/headless VPS copy-paste redirect URL flows are supported.
+
+Once authenticated, select any `gemini-app/*` model in OpenClaw:
+
+| Model ID | Context Window | Notes |
+|---|---:|---|
+| `gemini-app/gemini-neon` | `512,000` | High-capability Gemini 4 Neon (`PRO`, thinking supported; `gemini-argon` aliases here) |
+| `gemini-app/gemini-carbon` | `512,000` | Gemini 4 Carbon (Google AI Ultra accounts only; left out of the model list written at login for Free, Plus and Pro accounts, while the static catalog in `openclaw.plugin.json` and the dynamic catalog still list it) |
+| `gemini-app/gemini-hydrogen` | `512,000` | Fast Gemini 4 Hydrogen (`FAST`, ~2× faster and lower quota usage) |
+| `gemini-app/gemini-flash-lite` | `128,000` | Lightweight model for quick tasks |
+| `gemini-app/gemini-auto` | `128,000` | Dynamic routing (automatically selected for Free-tier Google accounts) |
+
+## Features
+
+- **Native HTTP/2 gRPC transport**: Direct in-process connection with 15s HTTP/2 `PING` + TCP keepalives and bounded automatic recovery.
+- **Built-in Proxy Support**: Honors standard `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, and `NO_PROXY` environment variables via zero-dependency HTTP `CONNECT` tunneling.
+- **Full Tool Calling & Multimodal Images**: Up to 256 caller tool declarations (512 KiB / 16,384 nodes), strict schema validation, hallucinated tool-result suppression, and parallel HTTP/2 multimodal image uploads (static PNG/JPEG/WebP up to 20 MiB per image with per-account in-memory Blob-ID caching).
+- **Live Quota Integration**: Integrates with OpenClaw's `/usage` quota snapshot (`GetUsageInfo` + subscription tier detection) and exposes `/gemini-quota`.
+- **Zero Runtime Dependencies**: Pure Node.js `>=22` ESM.
+
+## Optional Environment Variables
+
+- `HTTPS_PROXY` / `HTTP_PROXY` / `NO_PROXY`: Route outbound Google OAuth and HTTP/2 calls through an HTTP(S) proxy.
+- `GEMINI_OAUTH_CLIENT_ID` / `GEMINI_OAUTH_CLIENT_SECRET`: Optional custom OAuth client override.
+
+## Disclaimer & License
+
+Independent open-source community project, not affiliated with Google. See [DISCLAIMER.md](DISCLAIMER.md) and [LICENSE](LICENSE).

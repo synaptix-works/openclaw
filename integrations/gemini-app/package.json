@@ -1,0 +1,103 @@
+{
+  "name": "@synaptix-works/openclaw-gemini-app",
+  "version": "0.1.13-synaptix.1",
+  "description": "Zero-dependency native Google Gemini HTTP/2 provider plugin for OpenClaw (Gemini Neon, Carbon, Hydrogen, Flash Lite, Auto) using your Google Gemini subscription via OAuth.",
+  "type": "module",
+  "main": "./extensions/openclaw/index.js",
+  "exports": {
+    ".": "./extensions/openclaw/index.js"
+  },
+  "license": "MIT",
+  "author": "shawtim",
+  "homepage": "https://github.com/ShawTim/gemini-app2api#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/synaptix-works/openclaw.git",
+    "directory": "integrations/gemini-app"
+  },
+  "bugs": {
+    "url": "https://github.com/ShawTim/gemini-app2api/issues"
+  },
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "openclaw-provider",
+    "clawhub",
+    "gemini",
+    "gemini-neon",
+    "gemini-carbon",
+    "gemini-hydrogen",
+    "google-gemini",
+    "oauth",
+    "http2"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "openclaw": {
+    "extensions": [
+      "./extensions/openclaw/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.11.6"
+    },
+    "install": {
+      "minHostVersion": ">=2026.11.6"
+    },
+    "build": {
+      "openclawVersion": "2026.11.6"
+    }
+  },
+  "files": [
+    "DISCLAIMER.md",
+    "LICENSE",
+    "README.md",
+    "extensions/openclaw/auth.js",
+    "extensions/openclaw/index.js",
+    "extensions/openclaw/models.js",
+    "extensions/openclaw/stream.js",
+    "extensions/openclaw/usage.js",
+    "extensions/pi/auth.js",
+    "extensions/pi/provider.js",
+    "extensions/pi/stream.js",
+    "extensions/pi/transcript.js",
+    "native-wire/consumer-tool-codec.mjs",
+    "native-wire/oauth-loopback.mjs",
+    "native-wire/protobuf.mjs",
+    "native-wire/robin-current.mjs",
+    "openclaw.plugin.json",
+    "src/gateway/automatic-recovery.mjs",
+    "src/gateway/image-download.mjs",
+    "src/gateway/image-upload.mjs",
+    "src/gateway/native-conversation-cleanup.mjs",
+    "src/gateway/native-diagnostic.mjs",
+    "src/gateway/native-evidence.mjs",
+    "src/gateway/native-response-limits.mjs",
+    "src/gateway/native-search-citations.mjs",
+    "src/gateway/native-search-diagnostic.mjs",
+    "src/gateway/native-search-metadata.mjs",
+    "src/gateway/native-transport.mjs",
+    "src/gateway/oauth-client-defaults.mjs",
+    "src/gateway/oauth-identity.mjs",
+    "src/gateway/outbound-proxy.mjs",
+    "src/gateway/output-recovery.mjs",
+    "src/gateway/quota-failover.mjs",
+    "src/gateway/quota-transport.mjs",
+    "src/gateway/quota.mjs",
+    "src/gateway/soft-error.mjs",
+    "src/gateway/structured-output.mjs",
+    "src/gateway/subscription-transport.mjs",
+    "src/gateway/subscription.mjs",
+    "src/image-input.mjs",
+    "src/image-url.mjs",
+    "src/native-provider.mjs",
+    "src/openai-contract.mjs",
+    "src/openai-usage.mjs",
+    "src/prompt-tool-schema.mjs",
+    "src/responses-tool-namespaces.mjs",
+    "src/tool-protocol.mjs",
+    "REVIEW.md"
+  ],
+  "dependencies": {},
+  "private": true
+}
