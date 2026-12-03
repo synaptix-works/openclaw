@@ -74,6 +74,10 @@ import {
   type ModelFallbackDecisionParams,
 } from "./model-fallback-observation.js";
 import { prepareModelFallbackRateLimit } from "./model-fallback-rate-limit.js";
+import {
+  isOpenRouterFreeAccountQuotaError,
+  shouldSkipOpenRouterFreeQuotaCandidate,
+} from "./model-fallback-shared-free-quota.js";
 import { takeStickyRateLimitFallback } from "./model-fallback-sticky.js";
 import {
   MODEL_FALLBACK_SKIPPED_CODE,
@@ -210,6 +214,7 @@ async function runWithModelFallbackInternal<T>(
   let exhaustionResult: ModelFallbackExhaustionResult<T> | undefined;
   const cooldownProbeUsedProviders = new Set<string>();
   const tlsFailedProviders = new Set<string>();
+  const exhaustedFreeQuotaScopes = new Set<string | undefined>();
   const notifyFallbackStep: ModelFallbackStepHandler = async (step) => {
     // Observations cannot replace candidate outcomes or stop a usable fallback.
     // Policy-bearing callbacks such as onError retain their own failure semantics.
@@ -369,6 +374,19 @@ async function runWithModelFallbackInternal<T>(
       userLockedAuthProfileId: userLockedAuthProfileEligible ? userLockedAuthProfileId : undefined,
       profileIds: candidateAuthProfileIds,
     });
+
+    if (shouldSkipOpenRouterFreeQuotaCandidate({
+      ...candidateRef,
+      exhaustedScopes: exhaustedFreeQuotaScopes,
+      lockedProfileId: userLockedAuthProfileEligible ? userLockedAuthProfileId : undefined,
+      profileIds: candidateAuthProfileIds,
+    })) {
+      await observeCandidateDecision("skip_candidate", {
+        reason: "rate_limit",
+        error: "OpenRouter free quota exhausted for eligible credential scope",
+      });
+      continue;
+    }
 
     // Suppress repeated auth failures for fallbacks; explicit primaries still report their error.
     if (!isPrimary && params.sessionId) {
@@ -681,6 +699,23 @@ async function runWithModelFallbackInternal<T>(
 
     if (isKnownFailover && normalized.reason === "tls_certificate") {
       tlsFailedProviders.add(candidate.provider);
+    }
+    // The gateway marker applies to free models on the exhausted credential,
+    // not TLS, paid models or an independent credential. Prefer the actual
+    // failed profile; only infer a profile when selection is unambiguous.
+    if (
+      candidate.model.endsWith(":free") &&
+      isOpenRouterFreeAccountQuotaError(candidate.provider, err)
+    ) {
+      const actualProfile = isKnownFailover ? normalized.profileId?.trim() : undefined;
+      const soleProfile = candidateAuthProfileIds?.length === 1
+        ? candidateAuthProfileIds[0]
+        : undefined;
+      if (actualProfile || userLockedAuthProfileEligible || soleProfile || !candidateAuthProfileIds?.length) {
+        exhaustedFreeQuotaScopes.add(
+          actualProfile || (userLockedAuthProfileEligible ? userLockedAuthProfileId : undefined) || soleProfile,
+        );
+      }
     }
     candidates = preferContextFitFallbackCandidates({
       candidates,
