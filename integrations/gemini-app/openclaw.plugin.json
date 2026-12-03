@@ -4,6 +4,20 @@
   "description": "Zero-dependency native Gemini HTTP/2 provider for OpenClaw (Gemini Neon, Carbon, Hydrogen, Flash Lite, Auto) using your Google Gemini subscription via OAuth.",
   "categories": ["models"],
   "providers": ["gemini-app"],
+  "providerAuthChoices": [
+    {
+      "provider": "gemini-app",
+      "method": "oauth",
+      "choiceId": "gemini-app-oauth",
+      "choiceLabel": "Gemini App — Google account OAuth",
+      "choiceHint": "Sign in with your Gemini account (community integration; no API key)",
+      "groupId": "google",
+      "groupLabel": "Google",
+      "personalAccount": true,
+      "appGuidedAuth": "oauth",
+      "credentialOnly": true
+    }
+  ],
   "autoEnableWhenConfiguredProviders": ["gemini-app"],
   "configSchema": {
     "type": "object",

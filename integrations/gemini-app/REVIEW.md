@@ -31,6 +31,11 @@ Install with OpenClaw >=2026.11.6, after reviewing the pinned commit:
 Keep Codex Commander as default. Sign in specifically for QA without selecting
 the set-default option. OAuth login and inference remain separate checks.
 
+The manifest declares the existing OAuth handler as a personal-account,
+credential-only sign-in so current OpenClaw CLI and app sign-in menus can
+discover it without stopping the Gateway. The handler's credential-only path
+is covered by the login test and does not select a default model.
+
 Validation: syntax checks for all 43 runtime modules; two login/refresh tests;
 one rejected-proxy regression and one successful HTTPS/HTTP2 IP-certificate test.
 All four pass locally. The initial three regressions also fail against the

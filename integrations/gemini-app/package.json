@@ -1,6 +1,6 @@
 {
   "name": "@synaptix-works/openclaw-gemini-app",
-  "version": "0.1.13-synaptix.1",
+  "version": "0.1.13-synaptix.2",
   "description": "Zero-dependency native Google Gemini HTTP/2 provider plugin for OpenClaw (Gemini Neon, Carbon, Hydrogen, Flash Lite, Auto) using your Google Gemini subscription via OAuth.",
   "type": "module",
   "main": "./extensions/openclaw/index.js",
