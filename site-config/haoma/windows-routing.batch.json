@@ -1,0 +1,50 @@
+[
+  {
+    "path": "agents.defaults.model",
+    "value": {
+      "primary": "openrouter/z-ai/glm-5.3-flash",
+      "fallbacks": []
+    }
+  },
+  {
+    "path": "agents.defaults.models",
+    "value": {
+      "openrouter/z-ai/glm-5.3-flash": {}
+    }
+  },
+  {
+    "path": "agents.entries.main.model",
+    "value": {
+      "primary": "openrouter/z-ai/glm-5.3-flash",
+      "fallbacks": []
+    }
+  },
+  {
+    "path": "agents.entries.commander.model",
+    "value": {
+      "primary": "openrouter/z-ai/glm-5.3-flash",
+      "fallbacks": []
+    }
+  },
+  {
+    "path": "agents.entries.developer.model",
+    "value": {
+      "primary": "openrouter/z-ai/glm-5.3-flash",
+      "fallbacks": []
+    }
+  },
+  {
+    "path": "agents.entries.qa.model",
+    "value": {
+      "primary": "openrouter/z-ai/glm-5.3-flash",
+      "fallbacks": []
+    }
+  },
+  {
+    "path": "agents.entries.reviewer.model",
+    "value": {
+      "primary": "openrouter/z-ai/glm-5.3-flash",
+      "fallbacks": []
+    }
+  }
+]
