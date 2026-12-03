@@ -1,9 +1,11 @@
 import { expect, it, vi } from "vitest";
 import { FailoverError } from "./failover-error.js";
 import { runWithModelFallback } from "./model-fallback-runner.js";
-import { isOpenRouterFreeAccountQuotaError } from "./model-fallback-shared-free-quota.js";
+import {
+  isOpenRouterFreeAccountQuotaError,
+  shouldSkipOpenRouterFreeQuotaCandidate,
+} from "./model-fallback-shared-free-quota.js";
 
-const primary = "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free";
 const alternate = "openrouter/nvidia/nemotron-3.5-lightning:free";
 const independent = "other-free-provider/healthy-model";
 
@@ -87,4 +89,31 @@ it("retains ordinary model-scoped rate-limit fallback behavior", async () => {
   });
   expect(run).toHaveBeenCalledTimes(2);
   expect(response.result).toEqual({ output: "SIBLING_OK" });
+});
+
+it("retains explicitly configured non-free OpenRouter candidates", async () => {
+  const run = vi.fn().mockRejectedValueOnce(exhausted()).mockResolvedValueOnce({ output: "PAID_OK" });
+  const response = await runWithModelFallback({
+    cfg: undefined,
+    provider: "openrouter",
+    model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    manifestPlugins: [],
+    fallbacksOverride: [alternate, "openrouter/vendor/paid-model"],
+    run,
+  });
+  expect(run).toHaveBeenCalledTimes(2);
+  expect(run.mock.calls[1]?.[1]).toBe("vendor/paid-model");
+  expect(response.result).toEqual({ output: "PAID_OK" });
+});
+
+it("suppresses only exhausted credential scopes and free routes", () => {
+  const candidate = { provider: "openrouter", model: "vendor/model:free", exhaustedScopes: new Set(["account-a"]) };
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, profileIds: ["account-a"] })).toBe(true);
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, profileIds: ["account-b"] })).toBe(false);
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, profileIds: ["account-a", "account-b"] })).toBe(false);
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, lockedProfileId: "account-a", profileIds: ["account-a", "account-b"] })).toBe(true);
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, model: "vendor/paid", profileIds: ["account-a"] })).toBe(false);
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, exhaustedScopes: new Set([undefined]) })).toBe(true);
+  expect(shouldSkipOpenRouterFreeQuotaCandidate({ ...candidate, exhaustedScopes: new Set([undefined]), profileIds: ["account-b"] })).toBe(false);
+  expect(isOpenRouterFreeAccountQuotaError("openrouter", { code: "NOT_FREE_PROVIDER_DAILY_QUOTA_EXHAUSTED" })).toBe(false);
 });
