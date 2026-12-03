@@ -22,6 +22,19 @@ const LIMIT_TOTAL: f64 = 10.0;
 const LIMIT_DAILY: f64 = 1.0;
 const LIMIT_TASK: f64 = 0.25;
 
+// Compile-time qualification gate. No runtime override or environment bypass.
+// Keep mutating batch operations closed until account-specific reservations,
+// idempotent settlement, recovery and independent QA are implemented.
+const BATCH_LEDGER_CERTIFIED: bool = false;
+
+fn require_certified_batch_ledger() -> Result<(), String> {
+    if BATCH_LEDGER_CERTIFIED {
+        Ok(())
+    } else {
+        Err("batch mutation disabled: transactional account ledger not certified".into())
+    }
+}
+
 fn account_key_env(account: &str, lane: &str) -> Result<&'static str, String> {
     match (account, lane) {
         ("404", "batch") => Ok("OR_404_BATCH_API_KEY"),
@@ -477,13 +490,22 @@ fn cmd_render(args: &[String]) -> Result<(), String> {
         "ledger": board.get("ledger").cloned().unwrap_or(json!({})),
         "dataQuality": board.get("dataQuality").cloned().unwrap_or(json!({}))
     });
-    let html = HTML_TEMPLATE.replace("__DATA__", &serde_json::to_string(&payload).unwrap_or_default());
+    let html = HTML_TEMPLATE.replace("__DATA__", &script_json(&payload)?);
     if let Some(parent) = out_path.parent() {
         let _ = fs::create_dir_all(parent);
     }
     fs::write(&out_path, html).map_err(|e| e.to_string())?;
     println!("wrote {} ({} bytes)", out_path.display(), fs::metadata(&out_path).map(|m| m.len()).unwrap_or(0));
     Ok(())
+}
+
+fn script_json(value: &Value) -> Result<String, String> {
+    let json = serde_json::to_string(value).map_err(|e| e.to_string())?;
+    Ok(json.replace('<', "\\u003c")
+        .replace('>', "\\u003e")
+        .replace('&', "\\u0026")
+        .replace('\u{2028}', "\\u2028")
+        .replace('\u{2029}', "\\u2029"))
 }
 
 // ---------------------------------------------------------------- sanitize
@@ -560,20 +582,50 @@ fn catalog_prices(root: &Path) -> Result<Map<String, Value>, String> {
     Ok(prices)
 }
 
-fn estimate_cost(model: &str, reqs: &Value, prices: &Map<String, Value>) -> Result<(f64, f64, f64), String> {
+fn price_per_token(pricing: &Value, field: &str) -> Result<f64, String> {
+    pricing.get(field)
+        .and_then(|v| v.as_str())
+        .and_then(|v| v.parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .ok_or_else(|| format!("missing or invalid USD/token price: {field}"))
+}
+
+fn estimate_cost(model: &str, endpoint: &str, reqs: &Value, prices: &Map<String, Value>) -> Result<(f64, f64, f64), String> {
     let p = prices.get(model).ok_or_else(|| format!("model {model} not in batch catalog"))?;
-    let prompt = p.get("prompt").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-    let completion = p.get("completion").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+    let prompt = price_per_token(p, "prompt")?;
+    let completion = price_per_token(p, "completion")?;
+    let list = reqs.as_array().filter(|v| !v.is_empty()).ok_or("empty or invalid batch requests")?;
     let mut in_tok = 0.0;
     let mut out_tok = 0.0;
-    if let Some(list) = reqs.as_array() {
-        for r in list {
-            let msg = r.get("messages").map(|v| v.to_string()).unwrap_or_default();
-            in_tok += (msg.len() / 4) as f64;
-            out_tok += r.get("max_tokens").and_then(|v| v.as_f64()).unwrap_or(512.0);
+    let mut ids = std::collections::HashSet::new();
+    for request in list {
+        let id = request.get("custom_id").and_then(Value::as_str).filter(|v| !v.is_empty())
+            .ok_or("missing request custom_id")?;
+        if !ids.insert(id) { return Err("duplicate request custom_id".into()); }
+        let body = request.get("body").and_then(Value::as_object).ok_or("missing request body")?;
+        let (input_field, output_fields): (&str, &[&str]) = match endpoint {
+            "/v1/chat/completions" => ("messages", &["max_completion_tokens", "max_tokens"]),
+            "/v1/messages" => ("messages", &["max_tokens"]),
+            "/v1/responses" => ("input", &["max_output_tokens"]),
+            "/v1/embeddings" => ("input", &[]),
+            _ => return Err("unsupported batch endpoint".into()),
+        };
+        if body.get(input_field).map_or(true, Value::is_null) {
+            return Err("missing endpoint input".into());
+        }
+        // Conservative preliminary text estimate. Not a certified upper bound;
+        // model-specific tokenization, multimodal and auxiliary charges remain
+        // separate qualification gates before enabling any paid submission.
+        in_tok += serde_json::to_vec(body).map_err(|e| e.to_string())?.len() as f64;
+        if !output_fields.is_empty() {
+            let limit = output_fields.iter().find_map(|field| body.get(*field))
+                .and_then(Value::as_u64).filter(|v| *v > 0).ok_or("missing explicit positive output token limit")?;
+            out_tok += limit as f64;
         }
     }
-    Ok(((in_tok / 1e6) * prompt + (out_tok / 1e6) * completion, in_tok, out_tok))
+    let cost = in_tok * prompt + out_tok * completion;
+    if !cost.is_finite() { return Err("invalid estimated cost".into()); }
+    Ok((cost, in_tok, out_tok))
 }
 
 fn admit(ledger: &Value, est: f64) -> Result<(), String> {
@@ -592,6 +644,7 @@ fn admit(ledger: &Value, est: f64) -> Result<(), String> {
 }
 
 fn batch_submit(root: &Path, account: &str, model: &str, jobfile: &str, lane: &str) -> Result<(), String> {
+    require_certified_batch_ledger()?;
     let keyname = account_key_env(account, lane)?;
     let job = read_json(Path::new(jobfile));
     if job.is_null() {
@@ -599,7 +652,8 @@ fn batch_submit(root: &Path, account: &str, model: &str, jobfile: &str, lane: &s
     }
     let reqs = job.get("requests").cloned().unwrap_or(json!([]));
     let prices = catalog_prices(root)?;
-    let (est, in_tok, out_tok) = estimate_cost(model, &reqs, &prices)?;
+    let endpoint = job.get("endpoint").and_then(Value::as_str).unwrap_or("/v1/chat/completions");
+    let (est, in_tok, out_tok) = estimate_cost(model, endpoint, &reqs, &prices)?;
     let mut ld = load_ledger(root);
     admit(&ld, est)?;
     let job_id = format!(
@@ -688,6 +742,7 @@ fn batch_status(account: &str) -> Result<(), String> {
 }
 
 fn batch_fetch(root: &Path, account: &str, batch_id: &str) -> Result<(), String> {
+    require_certified_batch_ledger()?;
     let keyname = account_key_env(account, "batch")?;
     let mut found: Option<(PathBuf, Value)> = None;
     if let Ok(entries) = fs::read_dir(root.join("jobs")) {
@@ -701,6 +756,9 @@ fn batch_fetch(root: &Path, account: &str, batch_id: &str) -> Result<(), String>
         }
     }
     let (jdir, mut meta) = found.ok_or_else(|| format!("no local job for batch {batch_id}"))?;
+    if meta.get("account").and_then(Value::as_str) != Some(account) {
+        return Err("batch account ownership mismatch".into());
+    }
     let (b, _) = http("GET", &format!("/batches/{batch_id}"), keyname, None);
     let data = b.get("data").cloned().unwrap_or(b.clone());
     let status = data.get("status").and_then(|v| v.as_str()).unwrap_or("");
@@ -726,9 +784,9 @@ fn batch_fetch(root: &Path, account: &str, batch_id: &str) -> Result<(), String>
             if let Some(p) = meta["model"].as_str().and_then(|m| prices.get(m)) {
                 let pin = usage.get("input").or_else(|| usage.get("prompt_tokens")).and_then(|v| v.as_f64()).unwrap_or(0.0);
                 let pout = usage.get("output").or_else(|| usage.get("completion_tokens")).and_then(|v| v.as_f64()).unwrap_or(0.0);
-                let pr = p.get("prompt").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-                let co = p.get("completion").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-                actual = Some((pin / 1e6) * pr + (pout / 1e6) * co);
+                let pr = price_per_token(p, "prompt")?;
+                let co = price_per_token(p, "completion")?;
+                actual = Some(pin * pr + pout * co);
             }
         }
     }
@@ -835,5 +893,41 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("{e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod qualification_tests {
+    use super::*;
+
+    #[test]
+    fn per_token_price_and_wrapped_request() {
+        let mut prices = Map::new();
+        prices.insert("m".into(), json!({"prompt":"0.000002","completion":"0.000004"}));
+        let requests = json!([{"custom_id":"r1","body":{"messages":[{"role":"user","content":"hello"}],"max_tokens":100}}]);
+        let (cost, input, output) = estimate_cost("m", "/v1/chat/completions", &requests, &prices).unwrap();
+        assert!(input > 0.0);
+        assert_eq!(output, 100.0);
+        assert!((cost - (input * 0.000002 + 100.0 * 0.000004)).abs() < 1e-12);
+        assert!(estimate_cost("m", "/v1/unknown", &requests, &prices).is_err());
+        assert!(estimate_cost("m", "/v1/chat/completions", &json!([{"custom_id":"r","messages":[]}]), &prices).is_err());
+        prices.insert("m".into(), json!({"prompt":"NaN","completion":"0"}));
+        assert!(estimate_cost("m", "/v1/chat/completions", &requests, &prices).is_err());
+    }
+
+    #[test]
+    fn script_context_round_trip() {
+        let value = json!({"untrusted":"</script><script>alert(1)</script>&"});
+        let rendered = script_json(&value).unwrap();
+        assert!(!rendered.contains('<'));
+        assert_eq!(serde_json::from_str::<Value>(&rendered).unwrap(), value);
+    }
+
+    #[test]
+    fn mutations_fail_closed_until_certified() {
+        assert!(require_certified_batch_ledger().is_err());
+        let root = Path::new("nonexistent-qualification-root");
+        assert!(batch_submit(root, "404", "m", "missing.json", "batch").unwrap_err().contains("not certified"));
+        assert!(batch_fetch(root, "404", "missing").unwrap_err().contains("not certified"));
     }
 }
