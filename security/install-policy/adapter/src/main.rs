@@ -89,6 +89,28 @@ fn is_hex64(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
 
+// Qualification authority is pinned by the reviewed build, never supplied by
+// the request or mutable settings. An unpinned binary must fail closed.
+const QUALIFIED_STATE_ROOT: Option<&str> = option_env!("OPENCLAW_QUALIFICATION_STATE_ROOT");
+
+fn require_qualified_state_root(state_root: &Path, pin: Option<&str>) -> Res<()> {
+    let pin = pin.ok_or("qualification state root not pinned at build time")?;
+    let expected = canonical(pin)?;
+    need(
+        expected.file_name().and_then(|n| n.to_str()) == Some("isolated-state")
+            && expected.parent().and_then(|p| p.file_name()).and_then(|n| n.to_str())
+                == Some("policy-candidate-20261129"),
+        "qualification pin must identify isolated state",
+    )?;
+    // Require a real existing canonical directory, not a loose path that
+    // merely has the expected suffix. Do not accept aliases or symlinks.
+    let resolved = std::fs::canonicalize(&expected)
+        .map_err(|_| "qualification pinned root unavailable")?;
+    need(resolved == expected && expected.is_dir(), "qualification pin not canonical")?;
+    need(state_root == expected, "qualification state root differs from build pin")?;
+    Ok(())
+}
+
 fn validate_settings(j: &J) -> Res<Settings> {
     need(j.is_obj(), "settings must be an object")?;
     let get_str = |key: &str| -> Res<String> {
@@ -128,15 +150,7 @@ fn validate_settings(j: &J) -> Res<Settings> {
     need(docker_host == QUALIFIED_DOCKER_HOST, "docker host differs from qualified profile")?;
     let state_root = canonical(&get_str("stateRoot")?)?;
     let staging_root = canonical(&get_str("stagingRoot")?)?;
-    need(
-        state_root.file_name().map(|n| n.to_string_lossy()) == Some("isolated-state".into())
-            && state_root
-                .parent()
-                .and_then(|p| p.file_name())
-                .map(|n| n.to_string_lossy())
-                == Some("policy-candidate-20261129".into()),
-        "qualification-only state guard",
-    )?;
+    require_qualified_state_root(&state_root, QUALIFIED_STATE_ROOT)?;
     need(
         state_root != staging_root
             && !staging_root.ancestors().any(|a| a == state_root)
@@ -912,5 +926,34 @@ fn main() {
         }
         Ok(Err(msg)) => fail_closed(&msg),
         Err(_) => fail_closed("internal error"),
+    }
+}
+
+#[cfg(test)]
+mod state_pin_tests {
+    use super::*;
+
+    #[test]
+    fn unpinned_build_rejects_settings_state() {
+        assert!(require_qualified_state_root(Path::new("/not-authorized"), None).is_err());
+    }
+
+    #[test]
+    fn same_suffix_does_not_authorize_another_root() {
+        let base = std::env::temp_dir().join(format!("openclaw-pin-test-{}", std::process::id()));
+        let a = base.join("a/policy-candidate-20261129/isolated-state");
+        let b = base.join("b/policy-candidate-20261129/isolated-state");
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let a = std::fs::canonicalize(a).unwrap();
+        let b = std::fs::canonicalize(b).unwrap();
+        let pin = a.to_str().unwrap();
+        let accepted = require_qualified_state_root(&a, Some(pin));
+        let rejected = require_qualified_state_root(&b, Some(pin));
+        let wrong = require_qualified_state_root(&a, Some("relative/isolated-state"));
+        std::fs::remove_dir_all(base).unwrap();
+        assert!(accepted.is_ok());
+        assert!(rejected.is_err());
+        assert!(wrong.is_err());
     }
 }
