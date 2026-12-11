@@ -1,0 +1,4 @@
+# Independent CLI boundary regressions for reproduced submission, transport, result-file, pricing and reconciliation defects.
+# Four frozen suites preserve red-before-green review evidence; no live API requests or test-only production seams.
+# Rust suites are not currently counted by the TypeScript ratchet; this records the broader authoring allocation.
+323

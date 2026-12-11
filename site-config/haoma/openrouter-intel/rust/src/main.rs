@@ -100,13 +100,18 @@ fn http(method: &str, path: &str, key_env: &str, body: Option<&Value>) -> (Value
         Ok(c) => c,
         Err(e) => return (json!({"error": e.to_string()}), "unavailable"),
     };
-    if let Some(p) = payload {
-        if let Some(mut stdin) = child.stdin.take() {
-            let _ = stdin.write_all(p.as_bytes());
-        }
+    let write_result = if let Some(mut stdin) = child.stdin.take() {
+        payload.as_ref().map(|p| stdin.write_all(p.as_bytes())).transpose()
+    } else {
+        Ok(None)
+    };
+    if let Err(e) = write_result {
+        let _ = child.wait();
+        return (json!({"error": format!("curl input failed: {e}")}), "unavailable");
     }
     let out = match child.wait_with_output() {
-        Ok(o) => String::from_utf8_lossy(&o.stdout).to_string(),
+        Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).to_string(),
+        Ok(o) => return (json!({"error": "curl failed", "exit_code": o.status.code()}), "unavailable"),
         Err(e) => return (json!({"error": e.to_string()}), "unavailable"),
     };
     let (body_text, code) = match out.rsplit_once("\n__HTTP__") {
@@ -114,7 +119,7 @@ fn http(method: &str, path: &str, key_env: &str, body: Option<&Value>) -> (Value
         None => (out.clone(), String::new()),
     };
     let parsed: Value = serde_json::from_str(&body_text).unwrap_or_else(|_| Value::String(body_text));
-    if code.starts_with('2') {
+    if code.parse::<u16>().map(|c| (200..300).contains(&c)).unwrap_or(false) {
         (parsed, "measured")
     } else {
         let mut err = Map::new();
@@ -122,6 +127,20 @@ fn http(method: &str, path: &str, key_env: &str, body: Option<&Value>) -> (Value
         err.insert("body".into(), json!(truncate(&parsed.to_string(), 160)));
         (Value::Object(err), "unavailable")
     }
+}
+
+// Batch API responses must be JSON objects; file content may instead be raw JSONL.
+fn batch_http(method: &str, path: &str, key_env: &str, body: Option<&Value>, file: bool) -> Result<Value, String> {
+    let (resp, quality) = http(method, path, key_env, body);
+    if quality != "measured" || (!file && (!resp.is_object() || resp.get("error").map(|v| !v.is_null()).unwrap_or(false))) {
+        return Err(format!("{method} {path} failed: {}", truncate(&resp.to_string(), 800)));
+    }
+    Ok(resp)
+}
+
+fn token_price(pricing: &Value, field: &str) -> Option<f64> {
+    pricing.get(field).and_then(|v| v.as_str().and_then(|s| s.parse::<f64>().ok()).or_else(|| v.as_f64()))
+        .filter(|v| v.is_finite() && *v >= 0.0)
 }
 
 fn truncate(s: &str, n: usize) -> String {
@@ -540,7 +559,7 @@ fn catalog_prices(root: &Path) -> Result<Map<String, Value>, String> {
     let cat_path = root.join("harness/catalog.json");
     let mut cat = read_json(&cat_path);
     if cat.is_null() {
-        let (d, _) = http("GET", "/models", "OR_404_BATCH_API_KEY", None);
+        let d = batch_http("GET", "/models", "OR_404_BATCH_API_KEY", None, false)?;
         if d.get("data").is_none() {
             return Err("catalog fetch failed".into());
         }
@@ -562,18 +581,22 @@ fn catalog_prices(root: &Path) -> Result<Map<String, Value>, String> {
 
 fn estimate_cost(model: &str, reqs: &Value, prices: &Map<String, Value>) -> Result<(f64, f64, f64), String> {
     let p = prices.get(model).ok_or_else(|| format!("model {model} not in batch catalog"))?;
-    let prompt = p.get("prompt").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-    let completion = p.get("completion").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
+    // Catalog rates are USD per token, copied unchanged by catalog_prices.
+    let prompt = token_price(p, "prompt").ok_or("unknown prompt price")?;
+    let completion = token_price(p, "completion").ok_or("unknown completion price")?;
     let mut in_tok = 0.0;
     let mut out_tok = 0.0;
     if let Some(list) = reqs.as_array() {
         for r in list {
+            // Chat Completions uses body; retain legacy flat request compatibility.
+            let r = r.get("body").unwrap_or(r);
             let msg = r.get("messages").map(|v| v.to_string()).unwrap_or_default();
             in_tok += (msg.len() / 4) as f64;
-            out_tok += r.get("max_tokens").and_then(|v| v.as_f64()).unwrap_or(512.0);
+            out_tok += r.get("max_completion_tokens").or_else(|| r.get("max_tokens"))
+                .and_then(|v| v.as_f64()).unwrap_or(1024.0);
         }
     }
-    Ok(((in_tok / 1e6) * prompt + (out_tok / 1e6) * completion, in_tok, out_tok))
+    Ok((in_tok * prompt + out_tok * completion, in_tok, out_tok))
 }
 
 fn admit(ledger: &Value, est: f64) -> Result<(), String> {
@@ -643,21 +666,24 @@ fn batch_submit(root: &Path, account: &str, model: &str, jobfile: &str, lane: &s
     body.insert("requests".into(), reqs.clone());
     body.insert("metadata".into(), json!({"job_id": job_id, "purpose": "haoma-batch"}));
 
-    let (resp, _) = http("POST", "/batches", keyname, Some(&Value::Object(body)));
-    if let Some(code) = resp.get("http").and_then(|v| v.as_u64()) {
-        if code >= 400 {
+    let response = batch_http("POST", "/batches", keyname, Some(&Value::Object(body)), false)
+        .and_then(|resp| {
+            let id = resp.get("id").or_else(|| resp.get("data").and_then(|d| d.get("id")))
+                .and_then(|v| v.as_str()).filter(|id| !id.trim().is_empty());
+            match id {
+                Some(id) => Ok((json!(id), resp.clone())),
+                None => Err(format!("submit response has no nonempty string batch id: {}", truncate(&resp.to_string(), 800))),
+            }
+        });
+    let (batch_id, resp) = match response {
+        Ok(result) => result,
+        Err(error) => {
             meta["status"] = json!("submit_failed");
-            meta["error"] = json!(truncate(&resp.to_string(), 800));
+            meta["error"] = json!(error);
             write_json(&jdir.join("meta.json"), &meta);
-            println!("SUBMIT FAILED RAW: {}", truncate(&resp.to_string(), 400));
-            return Err("submit failed".into());
+            return Err(error);
         }
-    }
-    let batch_id = resp
-        .get("id")
-        .or_else(|| resp.get("data").and_then(|d| d.get("id")))
-        .cloned()
-        .unwrap_or(Value::Null);
+    };
     meta["status"] = json!("submitted");
     meta["batch_id"] = batch_id.clone();
     meta["submit_resp"] = resp.clone();
@@ -675,14 +701,14 @@ fn batch_submit(root: &Path, account: &str, model: &str, jobfile: &str, lane: &s
 
 fn batch_poll(account: &str, batch_id: &str) -> Result<(), String> {
     let keyname = account_key_env(account, "batch")?;
-    let (resp, _) = http("GET", &format!("/batches/{batch_id}"), keyname, None);
+    let resp = batch_http("GET", &format!("/batches/{batch_id}"), keyname, None, false)?;
     println!("{}", truncate(&serde_json::to_string_pretty(&resp).unwrap_or_default(), 2000));
     Ok(())
 }
 
 fn batch_status(account: &str) -> Result<(), String> {
     let keyname = account_key_env(account, "batch")?;
-    let (resp, _) = http("GET", "/batches", keyname, None);
+    let resp = batch_http("GET", "/batches", keyname, None, false)?;
     println!("{}", truncate(&serde_json::to_string_pretty(&resp).unwrap_or_default(), 3000));
     Ok(())
 }
@@ -701,57 +727,75 @@ fn batch_fetch(root: &Path, account: &str, batch_id: &str) -> Result<(), String>
         }
     }
     let (jdir, mut meta) = found.ok_or_else(|| format!("no local job for batch {batch_id}"))?;
-    let (b, _) = http("GET", &format!("/batches/{batch_id}"), keyname, None);
-    let data = b.get("data").cloned().unwrap_or(b.clone());
-    let status = data.get("status").and_then(|v| v.as_str()).unwrap_or("");
-    if status != "completed" {
-        println!("batch status: {status} — not retrievable yet");
-        return Ok(());
-    }
-    if let Some(fid) = data.get("output_file_id").and_then(|v| v.as_str()) {
-        let (resp, _) = http("GET", &format!("/files/{fid}/content"), keyname, None);
-        fs::write(jdir.join("results.jsonl"), resp.to_string()).map_err(|e| e.to_string())?;
-    }
-    if let Some(results) = data.get("results") {
-        write_json(&jdir.join("results.json"), results);
-    }
-    if let Some(fid) = data.get("error_file_id").and_then(|v| v.as_str()) {
-        let (resp, _) = http("GET", &format!("/files/{fid}/content"), keyname, None);
-        fs::write(jdir.join("errors.jsonl"), resp.to_string()).map_err(|e| e.to_string())?;
-    }
-    let usage = data.get("usage").cloned().unwrap_or(json!({}));
-    let mut actual = usage.get("cost").and_then(|v| v.as_f64());
-    if actual.is_none() {
-        if let Ok(prices) = catalog_prices(root) {
-            if let Some(p) = meta["model"].as_str().and_then(|m| prices.get(m)) {
-                let pin = usage.get("input").or_else(|| usage.get("prompt_tokens")).and_then(|v| v.as_f64()).unwrap_or(0.0);
-                let pout = usage.get("output").or_else(|| usage.get("completion_tokens")).and_then(|v| v.as_f64()).unwrap_or(0.0);
-                let pr = p.get("prompt").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-                let co = p.get("completion").and_then(|v| v.as_str()).and_then(|s| s.parse::<f64>().ok()).unwrap_or(0.0);
-                actual = Some((pin / 1e6) * pr + (pout / 1e6) * co);
+    let result = (|| -> Result<(), String> {
+        let b = batch_http("GET", &format!("/batches/{batch_id}"), keyname, None, false)?;
+        let data = b.get("data").cloned().unwrap_or(b.clone());
+        let status = data.get("status").and_then(|v| v.as_str()).filter(|s| !s.is_empty())
+            .ok_or("batch response has no status")?;
+        if status != "completed" {
+            println!("batch status: {status} — not retrievable yet");
+            return Ok(());
+        }
+        if let Some(fid) = data.get("output_file_id").and_then(|v| v.as_str()) {
+            let resp = batch_http("GET", &format!("/files/{fid}/content"), keyname, None, true)?;
+            let content = resp.as_str().map(str::to_owned).unwrap_or_else(|| resp.to_string());
+            fs::write(jdir.join("results.jsonl"), content).map_err(|e| e.to_string())?;
+        }
+        if let Some(results) = data.get("results") {
+            write_json(&jdir.join("results.json"), results);
+        }
+        if let Some(fid) = data.get("error_file_id").and_then(|v| v.as_str()) {
+            let resp = batch_http("GET", &format!("/files/{fid}/content"), keyname, None, true)?;
+            let content = resp.as_str().map(str::to_owned).unwrap_or_else(|| resp.to_string());
+            fs::write(jdir.join("errors.jsonl"), content).map_err(|e| e.to_string())?;
+        }
+        let usage = data.get("usage").cloned().unwrap_or(json!({}));
+        let mut actual = usage.get("cost").and_then(|v| v.as_f64()).filter(|v| v.is_finite() && *v >= 0.0);
+        if actual.is_none() {
+            if let Ok(prices) = catalog_prices(root) {
+                if let Some(p) = meta["model"].as_str().and_then(|m| prices.get(m)) {
+                    let pin = usage.get("input").or_else(|| usage.get("prompt_tokens")).and_then(|v| v.as_f64());
+                    let pout = usage.get("output").or_else(|| usage.get("completion_tokens")).and_then(|v| v.as_f64());
+                    if let (Some(pin), Some(pout), Some(pr), Some(co)) = (pin, pout, token_price(p, "prompt"), token_price(p, "completion")) {
+                        let cost = pin * pr + pout * co;
+                        if pin >= 0.0 && pout >= 0.0 && cost.is_finite() {
+                            actual = Some(cost);
+                        }
+                    }
+                }
             }
         }
+        // The metadata receipt prevents sequential duplicate charges, including measured zero.
+        // Ledger and metadata writes are not atomic together: crash recovery and concurrent
+        // fetches still require external serialization/reconciliation.
+        if let Some(previous) = meta.get("reconciled_usd").and_then(|v| v.as_f64()) {
+            actual = Some(previous);
+        } else if let Some(a) = actual {
+            let mut ld = load_ledger(root);
+            let total = ld["spend"]["total"].as_f64().unwrap_or(0.0) + a;
+            let day = ld["spend"][today()].as_f64().unwrap_or(0.0) + a;
+            ld["spend"]["total"] = json!(total);
+            ld["spend"][today()] = json!(day);
+            save_ledger(root, &ld);
+        }
+        meta["status"] = json!("completed");
+        meta["reconciled_usd"] = json!(actual);
+        meta["usage"] = usage;
+        meta["completed_at"] = json!(epoch_now());
+        write_json(&jdir.join("meta.json"), &meta);
+        println!(
+            "RECONCILED {}: est ${:.6} actual ${}",
+            meta["job_id"].as_str().unwrap_or("?"),
+            meta["estimate_usd"].as_f64().unwrap_or(0.0),
+            actual.map(|v| format!("{v:.6}")).unwrap_or_else(|| "-1".into())
+        );
+        Ok(())
+    })();
+    if let Err(error) = &result {
+        meta["fetch_error"] = json!({"message": error, "at": epoch_now()});
+        write_json(&jdir.join("meta.json"), &meta);
     }
-    if let Some(a) = actual {
-        let mut ld = load_ledger(root);
-        let total = ld["spend"]["total"].as_f64().unwrap_or(0.0) + a;
-        let day = ld["spend"][today()].as_f64().unwrap_or(0.0) + a;
-        ld["spend"]["total"] = json!((total * 1e6).round() / 1e6);
-        ld["spend"][today()] = json!((day * 1e6).round() / 1e6);
-        save_ledger(root, &ld);
-    }
-    meta["status"] = json!("completed");
-    meta["reconciled_usd"] = json!(actual);
-    meta["usage"] = usage;
-    meta["completed_at"] = json!(epoch_now());
-    write_json(&jdir.join("meta.json"), &meta);
-    println!(
-        "RECONCILED {}: est ${:.6} actual ${}",
-        meta["job_id"].as_str().unwrap_or("?"),
-        meta["estimate_usd"].as_f64().unwrap_or(0.0),
-        actual.map(|v| format!("{v:.6}")).unwrap_or_else(|| "-1".into())
-    );
-    Ok(())
+    result
 }
 
 // ---------------------------------------------------------------- main
