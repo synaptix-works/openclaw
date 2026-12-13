@@ -1,0 +1,296 @@
+[
+  {
+    "detail": "Qualification admission failed closed: invalid JSON: duplicate JSON key at line 1 column 41",
+    "name": "duplicate keys rejected",
+    "pass": true,
+    "test": "R1"
+  },
+  {
+    "detail": "Qualification admission failed closed: request exceeds bound",
+    "name": "oversized stdin rejected",
+    "pass": true,
+    "test": "R2"
+  },
+  {
+    "detail": "Qualification admission failed closed: noncanonical source",
+    "name": "relative sourcePath rejected",
+    "pass": true,
+    "test": "R3"
+  },
+  {
+    "detail": "Qualification admission failed closed: noncanonical source",
+    "name": "dotdot sourcePath rejected",
+    "pass": true,
+    "test": "R4"
+  },
+  {
+    "detail": "Qualification admission failed closed: skill must be explicitly staged",
+    "name": "targetName/path mismatch rejected",
+    "pass": true,
+    "test": "R5"
+  },
+  {
+    "detail": "Qualification admission failed closed: unsupported protocol",
+    "name": "missing protocolVersion rejected",
+    "pass": true,
+    "test": "R6"
+  },
+  {
+    "detail": "Qualification admission failed closed: missing skill manifest",
+    "name": "skill without SKILL.md rejected",
+    "pass": true,
+    "test": "R8"
+  },
+  {
+    "detail": "Qualification admission failed closed: symbolic or special file rejected",
+    "name": "symlink in package rejected",
+    "pass": true,
+    "test": "L1"
+  },
+  {
+    "detail": "Qualification admission failed closed: symbolic or special file rejected",
+    "name": "fifo in package rejected",
+    "pass": true,
+    "test": "L3"
+  },
+  {
+    "detail": "Qualification admission failed closed: hard link rejected",
+    "name": "hardlink in package rejected",
+    "pass": true,
+    "test": "L2"
+  },
+  {
+    "detail": "scanned:/Users/shahab/.local/share/openclaw-security/staging/policy-candidate-20261129/tmp/exact-artifact-75050/package",
+    "name": "clean skill admitted; scanner sees copy",
+    "pass": true,
+    "test": "L4"
+  },
+  {
+    "detail": "",
+    "name": "dep-tree internal relative link admitted",
+    "pass": true,
+    "test": "L5"
+  },
+  {
+    "detail": "Qualification admission failed closed: dependency link escapes root",
+    "name": "dep-tree escaping link rejected",
+    "pass": true,
+    "test": "L6"
+  },
+  {
+    "detail": "",
+    "name": "dep-tree absolute internal link admitted",
+    "pass": true,
+    "test": "L7"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner identity changed",
+    "name": "scanner hash mismatch rejected",
+    "pass": true,
+    "test": "S1"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner failed",
+    "name": "scanner nonzero exit fails closed",
+    "pass": true,
+    "test": "S2"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid scanner response",
+    "name": "scanner malformed output fails closed",
+    "pass": true,
+    "test": "S3"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid scanner response",
+    "name": "scanner missing decision fails closed",
+    "pass": true,
+    "test": "S4"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid scanner response",
+    "name": "scanner wrong protocol fails closed",
+    "pass": true,
+    "test": "S5"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner output exceeds bound",
+    "name": "scanner oversized stdout fails closed",
+    "pass": true,
+    "test": "S6"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid scanner finding field",
+    "name": "scanner malformed findings fails closed",
+    "pass": true,
+    "test": "S8"
+  },
+  {
+    "detail": "decision=\"allow\" elapsed=0.6s",
+    "name": "5MB scanner stderr bounded, no exhaustion",
+    "pass": true,
+    "test": "S7"
+  },
+  {
+    "detail": "bytes match",
+    "name": "genuine scanner block passes through byte-exact",
+    "pass": true,
+    "test": "S9"
+  },
+  {
+    "detail": "{\"decision\":\"warn\",\"protocolVersion\":1,\"reason\":\"test warning\"}",
+    "name": "scanner warn passes through",
+    "pass": true,
+    "test": "S10"
+  },
+  {
+    "detail": "Qualification admission failed closed: maxBytes out of range",
+    "name": "maxBytes zero rejected",
+    "pass": true,
+    "test": "C1"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid settings bound: maxBytes",
+    "name": "maxBytes negative rejected",
+    "pass": true,
+    "test": "C2"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner image differs from qualified digest",
+    "name": "image without digest pin rejected",
+    "pass": true,
+    "test": "C3"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner hash malformed",
+    "name": "malformed scanner hash rejected",
+    "pass": true,
+    "test": "C4"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner image differs from qualified digest",
+    "name": "unqualified digest rejected",
+    "pass": true,
+    "test": "C7"
+  },
+  {
+    "detail": "Qualification admission failed closed: docker host differs from qualified profile",
+    "name": "different local Docker socket rejected",
+    "pass": true,
+    "test": "C8"
+  },
+  {
+    "detail": "Qualification admission failed closed: docker host differs from qualified profile",
+    "name": "network Docker endpoint rejected",
+    "pass": true,
+    "test": "C9"
+  },
+  {
+    "detail": "Qualification admission failed closed: scanner image differs from qualified digest",
+    "name": "malformed digest suffix rejected",
+    "pass": true,
+    "test": "C10"
+  },
+  {
+    "detail": "Qualification admission failed closed: qualification-only state guard",
+    "name": "canonical non-qualification stateRoot hits guard",
+    "pass": true,
+    "test": "C5"
+  },
+  {
+    "detail": "Qualification admission failed closed: state and staging roots overlap",
+    "name": "overlapping roots rejected",
+    "pass": true,
+    "test": "C6"
+  },
+  {
+    "detail": "",
+    "name": "valid peer link admitted",
+    "pass": true,
+    "test": "P1"
+  },
+  {
+    "detail": "Qualification admission failed closed: dependency link escapes root",
+    "name": "peer link wrong target rejected",
+    "pass": true,
+    "test": "P2"
+  },
+  {
+    "detail": "Qualification admission failed closed: dependency link escapes root",
+    "name": "absent hostPeer: perfect provenance still rejected",
+    "pass": true,
+    "test": "P3"
+  },
+  {
+    "detail": "Qualification admission failed closed: dependency link escapes root",
+    "name": "inconsistent provenance hint tightens to reject",
+    "pass": true,
+    "test": "P4"
+  },
+  {
+    "detail": "Qualification admission failed closed: untrusted peer file",
+    "name": "writable peer file rejected",
+    "pass": true,
+    "test": "P5"
+  },
+  {
+    "detail": "Qualification admission failed closed: peer link escapes root",
+    "name": "peer-internal escaping link rejected",
+    "pass": true,
+    "test": "P6"
+  },
+  {
+    "detail": "Qualification admission failed closed: dependency link escapes root",
+    "name": "non-peer external link rejected",
+    "pass": true,
+    "test": "P7"
+  },
+  {
+    "detail": "decision=\"block\" elapsed=2.2s",
+    "name": "original dependency tree mutation must block admission",
+    "pass": true,
+    "test": "M1s"
+  },
+  {
+    "detail": "Qualification admission failed closed: dependency tree changed during inspection",
+    "name": "peer mutation during scan detected, fails closed",
+    "pass": true,
+    "test": "M3s"
+  },
+  {
+    "detail": "",
+    "name": "unmutated peer scan admits",
+    "pass": true,
+    "test": "M4"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid package identity segment",
+    "name": "packageName exact dot segment rejected",
+    "pass": true,
+    "test": "R10:@x/.."
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid package identity segment",
+    "name": "packageName exact dot segment rejected",
+    "pass": true,
+    "test": "R10:.."
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid package identity segment",
+    "name": "packageName exact dot segment rejected",
+    "pass": true,
+    "test": "R10:."
+  },
+  {
+    "detail": "Qualification admission failed closed: metadata outside installer staging",
+    "name": "stray npm metadata path rejected",
+    "pass": true,
+    "test": "R11"
+  },
+  {
+    "detail": "Qualification admission failed closed: invalid target",
+    "name": "fail-closed reason has no artifact/exception content",
+    "pass": true,
+    "test": "V2"
+  }
+]

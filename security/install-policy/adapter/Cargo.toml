@@ -1,0 +1,20 @@
+[package]
+name = "install-policy-adapter"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde_json = "1"
+serde = "1"
+libc = "0.2"
+sha2 = "0.10"
+hex = "0.4"
+
+[workspace]
+
+[[bin]]
+name = "install-policy-adapter"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 2
